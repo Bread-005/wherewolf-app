@@ -20,30 +20,51 @@ function sendConsoleMessage(message) {
     socket.emit("send-console-message", message);
 }
 
+const CHAT_BOTTOM_TOLERANCE = 5;
+
+/**
+ * @param {HTMLElement} element
+ * @returns {boolean} whether the element is scrolled to its bottom (within a small tolerance)
+ */
+function isScrolledToBottom(element) {
+    return element.scrollHeight - element.scrollTop - element.clientHeight <= CHAT_BOTTOM_TOLERANCE;
+}
+
 /**
  * Appends a single received message to the chat box.
+ * Scrolls down only if the chat was already at the bottom.
  * @param {{sender: string, message: string}} data
  */
 function receiveMessage(data) {
     const messagesBox = document.getElementById("chat-messages");
+    const wasAtBottom = isScrolledToBottom(messagesBox);
     const div = document.createElement("div");
     div.className = data.sender === "System" ? "chat-msg system-msg" : "chat-msg";
     div.innerHTML = `<b>${data.sender}:</b> ${data.message}`;
     messagesBox.appendChild(div);
-    messagesBox.scrollTop = messagesBox.scrollHeight;
+    if (wasAtBottom) {
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
 }
 
 /**
  * Reloads all lobby messages into the chat box when the server state updates.
+ * Keeps the scroll position, or stays at the bottom if the chat was there.
  * @param {object} lobby
  */
 function loadMessages(lobby) {
-    if (document.getElementById("chat-messages").children.length <= lobby.messages.length) {
-        document.getElementById("chat-messages").innerHTML = "";
-        for (const message of lobby.messages) {
-            receiveMessage(message);
-        }
+    const messagesBox = document.getElementById("chat-messages");
+    if (messagesBox.children.length > lobby.messages.length) {
+        return;
     }
+
+    const wasAtBottom = isScrolledToBottom(messagesBox);
+    const previousScrollTop = messagesBox.scrollTop;
+    messagesBox.innerHTML = "";
+    for (const message of lobby.messages) {
+        receiveMessage(message);
+    }
+    messagesBox.scrollTop = wasAtBottom ? messagesBox.scrollHeight : previousScrollTop;
 }
 
 /**

@@ -180,12 +180,23 @@ function emitLobbyUpdate(lobby) {
     emitLobbyList();
 }
 
+/**
+ * Adds a message to the list that is saved to the database.
+ * Only messages sent during the day are saved. The round markers are added explicitly.
+ */
+function recordDayMessage(lobby, messageObject) {
+    if (lobby.state === "day") {
+        lobby.tempMessages.push(messageObject);
+    }
+}
+
 function announceToLobby(lobby, text) {
     const messageObject = {sender: "System", message: text};
     lobby.messages.push(messageObject);
-    lobby.tempMessages.push(messageObject);
+    recordDayMessage(lobby, messageObject);
     io.to(lobby.id).emit("broadcast-message", text);
     io.to(lobby.id).emit("receive-chat-message", messageObject);
+    return messageObject;
 }
 
 io.on("connection", async (socket) => {
@@ -529,7 +540,7 @@ io.on("connection", async (socket) => {
             ]);
 
             lobby.round++;
-            sendMessage(false, "Round " + lobby.round + " has started");
+            lobby.tempMessages = [sendMessage(false, "Round " + lobby.round + " has started")];
             lobby.state = "look-at-role";
             emitLobbyUpdate(lobby);
         }
@@ -675,6 +686,7 @@ io.on("connection", async (socket) => {
                         if (lobby.remainingDiscussTime <= 0) {
                             clearInterval(dayCycle);
                             lobby.state = "voting";
+                            sendMessage(false, "The day is over. Time to vote!");
                             emitLobbyList();
                         }
                         emitToLobby(lobby);
@@ -901,8 +913,9 @@ io.on("connection", async (socket) => {
                 message: message
             }
             lobby.messages.push(messageObject);
-            lobby.tempMessages.push(messageObject);
+            recordDayMessage(lobby, messageObject);
             io.to(lobby.id).emit("receive-chat-message", messageObject);
+            return messageObject;
         }
     }
 
