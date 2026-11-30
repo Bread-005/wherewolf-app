@@ -67,7 +67,7 @@ function showEndingRoles(lobby) {
     for (const card of lobby.cards) {
         viewCard(card);
         if (getMarkElement(card.id)) {
-            setMarkFace(card.id, card.mark);
+            setMarkFace(card.id, card.markChain.at(-1));
         }
         document.getElementById("role-show-stage").textContent = "Shows Ending Roles";
         if (card.dies) {

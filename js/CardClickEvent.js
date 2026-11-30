@@ -95,9 +95,10 @@ function setCardClickEvent(id) {
  * Dusk: the local player turns their own mark face-up.
  */
 function lookAtOwnMark(you) {
-    setMarkFace(myId, you.mark);
+    const currentMark = you.markChain.at(-1);
+    setMarkFace(myId, currentMark);
     resetMarkCursors();
-    document.getElementById("night-action-text").textContent = "You have the mark of " + getMarkTitle(you.mark);
+    document.getElementById("night-action-text").textContent = "You have the mark of " + getMarkTitle(currentMark);
     document.getElementById("continue-button").style.display = "flex";
 }
 

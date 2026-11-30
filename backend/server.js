@@ -136,7 +136,7 @@ function applyMarkExchanges(lobby) {
     lobby.pendingMarkExchanges.sort((first, second) => first.priority - second.priority);
     for (const exchange of lobby.pendingMarkExchanges) {
         const target = lobby.cards.find(card => card.name === exchange.targetName);
-        target.mark = exchange.mark;
+        target.markChain.push(exchange.mark);
     }
     lobby.pendingMarkExchanges = [];
 }
@@ -207,7 +207,6 @@ io.on("connection", async (socket) => {
         card.viewableCopycatRole = "";
         card.viewableCopycatTeam = "";
         card.bumpedList = [];
-        card.mark = "";
         card.hasSeenMark = false;
 
         if (!card.isMiddleCard) {
@@ -215,6 +214,7 @@ io.on("connection", async (socket) => {
             card.dies = false;
             card.voteAmount = 0;
             card.selectedCards = [];
+            card.markChain = [];
         }
     }
 
@@ -488,7 +488,7 @@ io.on("connection", async (socket) => {
             lobby.duskActionsDone = false;
             if (lobby.hasDusk) {
                 for (const player of players) {
-                    player.mark = "Clarity";
+                    player.markChain.push("Clarity");
                 }
             }
             addRandomAction("Oracle", -9, [

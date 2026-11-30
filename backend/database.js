@@ -48,7 +48,7 @@ async function saveGameToDatabase(lobby) {
                 voteAmount: lobby.cards.filter(card1 => card1.vote === card.name).length,
                 isAlive: !card.dies,
                 selectedCards: card.selectedCards.map(card => card.name),
-                marks: [] // card.markChain
+                ...(lobby.hasDusk && {marks: card.markChain})
             }
         }),
         winningTeams: lobby.winningTeam,

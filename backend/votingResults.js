@@ -9,6 +9,11 @@ function appendWinResult(lobby, team, text) {
     }
 }
 
+// The last mark in the chain is the one a player has now.
+function getCurrentMark(player) {
+    return player.markChain.at(-1);
+}
+
 // A player who left during voting has the vote "No-one", which matches no player.
 function findVotedPlayer(players, voter) {
     return players.find(player => player.name === voter.vote);
@@ -25,7 +30,7 @@ function findVotedPlayer(players, voter) {
  */
 function evaluateTraitors(lobby, players) {
     const traitors = players
-        .filter(player => player.mark === "Instigator")
+        .filter(player => getCurrentMark(player) === "Instigator")
         .map(player => ({
             player,
             oldTeam: player.team,
@@ -239,7 +244,7 @@ function evaluateVotingResults(lobby, players) {
 
     // Without an Assassin mark there is no target. This happens if the Assassin was in the center at dusk.
     // A player who got the Assassin card later (e.g. Drunk) is on Team Villager.
-    if (!players.some(player => player.mark === "Assassin")) {
+    if (!players.some(player => getCurrentMark(player) === "Assassin")) {
         for (const player of players.filter(player => player.team.includes("Assassin"))) {
             player.team = "Villager";
         }
@@ -249,7 +254,7 @@ function evaluateVotingResults(lobby, players) {
     evaluateTraitors(lobby, players);
 
     // evaluate if Assassin (and Doppelganger-Assassin) has won
-    const hasMarkedPlayerDied = players.some(player => player.mark === "Assassin" && player.dies);
+    const hasMarkedPlayerDied = players.some(player => getCurrentMark(player) === "Assassin" && player.dies);
     const assassinTeams = [...new Set(players.filter(player => player.team.includes("Assassin")).map(player => player.team))];
     if (hasMarkedPlayerDied && assassinTeams.length > 0) {
         appendWinResult(lobby, assassinTeams.join(" and "), "The player with the Mark of the Assassin died.");
@@ -268,5 +273,13 @@ function evaluateVotingResults(lobby, players) {
         }
     }
 }
+
+// todo later: when there will be vampires and aliens in the future, then there can be epic battles.
+//  If two evil teams are among the players, then the player with the most votes and the player with the second most votes die
+//  -> Win conditions for Villagers and the evil teams change (if there are at least 2 evil teams among the players).
+//  - Village must kill at least 1 evil team member from each team.
+//  - Werewolves must all survive and kill at least 1 vampire.
+//  - Vampires must all survive and kill at least 1 werewolf.
+//  If two evil teams are selected but there is only one evil team among the players, then only the player with the most votes die
 
 export {evaluateVotingResults};
