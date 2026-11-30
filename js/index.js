@@ -183,6 +183,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                     document.getElementById("display-text-2").textContent = getRoleInfoText(you);
                 }
                 getCardElement(myId).style.cursor = you.hasSeenRole ? "default" : "pointer";
+                // displayCards rebuilds all cards, so restore the role the player is still reading.
+                if (!you.hasSeenRole && document.getElementById("continue-button").style.display === "flex") {
+                    viewCard(you);
+                }
                 document.getElementById("chat-container").style.display = "none";
                 for (const player of players) {
                     if (player.hasSeenRole) {
