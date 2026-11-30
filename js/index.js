@@ -126,6 +126,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.getElementById("restart-game-button").style.display = "none";
             document.getElementById("skip-to-vote-button").style.display = "none";
             document.getElementById("vote-result-display").style.display = "none";
+            document.getElementById("vote-result-display").classList.remove("collapsed");
             document.getElementById("role-show-stage-container").style.display = "none";
             document.getElementById("chat-container").style.display = "flex";
             document.getElementById("roles-warning-container").style.display = "none";

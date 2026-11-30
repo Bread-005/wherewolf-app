@@ -174,6 +174,10 @@ button {
     position: absolute;
     bottom: -20%;
     left: 10%;
+
+    @media (max-width: 500px) {
+        left: 27.5%;
+    }
 }
 
 #skip-to-vote-button {
@@ -217,28 +221,26 @@ button {
     padding: 9px 18px;
 }
 
-#game-summary-button {
-    display: none;
+#bottom-right-controls {
     position: absolute;
     bottom: -15%;
-    right: 0;
+    right: -2.5%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
 
     @media (max-width: 600px) {
         right: -2.5%;
     }
 }
 
+#game-summary-button {
+    display: none;
+}
+
 #show-roles-button {
     display: flex;
-    position: absolute;
-    bottom: -7.5%;
-    right: -2.5%;
-    transform: translateX(-50%);
-
-    @media (max-width: 600px) {
-        right: -2.5%;
-        transform: none;
-    }
 }
 
 #go-back-button {

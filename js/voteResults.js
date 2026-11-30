@@ -25,13 +25,15 @@ function showVoteResults() {
  */
 function showVoteResultBoard(lobby, players) {
     if (document.getElementById("vote-result-display").querySelectorAll(".dynamic-result").length === 0) {
-        document.getElementById("toggle-show-stage-button").addEventListener("click", () => {
-            const currentLobby = getCurrentLobby();
-            if (document.getElementById("role-show-stage").textContent === "Shows Ending Roles") {
-                showStartingRoles(currentLobby);
-            } else {
-                showEndingRoles(currentLobby);
-            }
+        document.getElementById("collapse-vote-results-button").addEventListener("click", () => {
+            document.getElementById("vote-result-display").classList.toggle("collapsed");
+        });
+
+        document.getElementById("show-starting-roles-button").addEventListener("click", () => {
+            showStartingRoles(getCurrentLobby());
+        });
+        document.getElementById("show-ending-roles-button").addEventListener("click", () => {
+            showEndingRoles(getCurrentLobby());
         });
     }
 
@@ -69,22 +71,32 @@ function showEndingRoles(lobby) {
         if (getMarkElement(card.id)) {
             setMarkFace(card.id, card.markChain.at(-1));
         }
-        document.getElementById("role-show-stage").textContent = "Shows Ending Roles";
         if (card.dies) {
             document.getElementById("death-overlay" + card.id).style.display = "flex";
             getCardElement(card.id).style.filter = "grayscale(80%)";
         }
     }
+    setActiveStage("show-ending-roles-button");
 }
 
 function showStartingRoles(lobby) {
     for (const card of lobby.cards) {
         viewCard(card, card.roleChain[0]);
-        document.getElementById("role-show-stage").textContent = "Shows Starting Roles";
         if (!card.isMiddleCard) {
             document.getElementById("death-overlay" + card.id).style.display = "none";
             getCardElement(card.id).style.filter = "";
         }
+    }
+    setActiveStage("show-starting-roles-button");
+}
+
+/**
+ * Highlights the given stage button and clears the highlight on the other one.
+ * @param {string} idActiveButton
+ */
+function setActiveStage(idActiveButton) {
+    for (const button of document.querySelectorAll(".stage-segment")) {
+        button.classList.toggle("active", button.id === idActiveButton);
     }
 }
 

@@ -127,7 +127,6 @@
             </div>
         </div>
         <button id="restart-game-button" class="button-secondary">Restart Game</button>
-        <button id="show-roles-button" class="button-3">Roles</button>
         <div id="roles-display"></div>
         <div id="night-action-text"></div>
         <div id="game-buttons">
@@ -158,12 +157,16 @@
             <div>Playername</div>
             <div>Votes</div>
             <div>Voters</div>
+            <button id="collapse-vote-results-button" aria-label="Toggle vote results"></button>
         </div>
-        <div id="role-show-stage-container">
-            <p id="role-show-stage">Shows Ending Roles</p>
-            <button id="toggle-show-stage-button" class="button-3">Toggle</button>
+        <div id="bottom-right-controls">
+            <div id="role-show-stage-container">
+                <button id="show-starting-roles-button" class="stage-segment">Starting Roles</button>
+                <button id="show-ending-roles-button" class="stage-segment active">Ending Roles</button>
+            </div>
+            <button id="show-roles-button" class="button-3">Roles</button>
+            <button id="game-summary-button" class="button-3">Game Log</button>
         </div>
-        <button id="game-summary-button" class="button-3">Game Log</button>
         <div id="game-summary-overlay" class="overlay">
             <div class="overlay-content">
                 <span class="close-overlay" id="close-summary">&times;</span>

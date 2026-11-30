@@ -884,6 +884,10 @@ body {
             right: 10%;
             z-index: 1000;
 
+            @media (min-width: 601px) {
+                right: 210px;
+            }
+
             @media (max-width: 500px) {
                 bottom: -22.5%;
                 right: 10%;
@@ -966,8 +970,37 @@ body {
             align-items: center;
             border-radius: 8px;
 
+            #collapse-vote-results-button {
+                display: none;
+                position: absolute;
+                top: 4px;
+                right: 8px;
+                padding: 2px 6px;
+                background: none;
+                border: none;
+                color: #f1c40f;
+                font-size: 1.2rem;
+                cursor: pointer;
+
+                &::before {
+                    content: "▴";
+                }
+            }
+
             @media (max-width: 600px) {
                 width: 90%;
+
+                #collapse-vote-results-button {
+                    display: block;
+                }
+
+                &.collapsed #collapse-vote-results-button::before {
+                    content: "▾";
+                }
+
+                &.collapsed .dynamic-result {
+                    display: none;
+                }
             }
 
             .dynamic-result {
@@ -987,33 +1020,35 @@ body {
 
         #role-show-stage-container {
             display: none;
-            position: absolute;
-            top: 90%;
-            left: 25%;
-            transform: translateX(-50%);
-            color: white;
-            gap: 10px;
-            align-items: center;
+            z-index: 100;
 
-            p {
-                font-size: 1.2rem;
+            .stage-segment {
+                padding: 8px 14px;
+                background: #2c3e50;
+                color: white;
+                border: 1px solid #f1c40f;
+                cursor: pointer;
+
+                &:first-child {
+                    border-radius: 6px 0 0 6px;
+                }
+
+                &:last-child {
+                    border-radius: 0 6px 6px 0;
+                    border-left: none;
+                }
+
+                &.active {
+                    background: #f1c40f;
+                    color: #1a1a1a;
+                    font-weight: bold;
+                }
             }
 
             @media (max-width: 600px) {
-                top: auto;
-                bottom: 0;
-                left: auto;
-                right: -2.5%;
-                transform: none;
-                flex-direction: column;
-                align-items: flex-end;
-                gap: 4px;
-                max-width: 45%;
-
-                p {
-                    font-size: 0.75rem;
-                    text-align: right;
-                    margin: 0;
+                .stage-segment {
+                    padding: 8px 6px;
+                    font-size: 0.6rem;
                 }
             }
         }
