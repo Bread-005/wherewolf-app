@@ -3,7 +3,7 @@ import {Server} from "socket.io";
 import http from "http";
 import {fileURLToPath} from "url";
 import {dirname} from "path";
-import {connectDatabase, saveGameToDatabase, getGames} from "./database.js";
+import {connectDatabase, saveGameToDatabase, getGames, getLandOfWolfGames} from "./database.js";
 import {evaluateVotingResults} from "./votingResults.js";
 
 const DISCONNECT_GRACE_DESKTOP_MS = 5000;
@@ -41,6 +41,16 @@ app.get("/games", async (request, response) => {
     catch (error) {
         console.error("Failed to load games", error);
         response.status(500).json({error: "Failed to load games"});
+    }
+});
+
+app.get("/the-land-of-wolves-games", async (req, res) => {
+    try {
+        res.json(await getLandOfWolfGames());
+    }
+    catch (error) {
+        console.error("Failed to load The Land of Wolves games", error);
+        res.status(500).json({error: "Failed to get the Land of Wolves games"});
     }
 });
 
