@@ -194,6 +194,7 @@ button {
 }
 
 #discuss-time-save-button {
+    position: relative;
     margin-left: 5px;
     border-radius: 5px;
     padding: 4px;
@@ -202,8 +203,8 @@ button {
 
 #close-button {
     position: absolute;
-    top: 6%;
-    right: -5.5%;
+    top: 3%;
+    left: 2.5%;
     padding: 5px;
     font-size: 0.75rem;
     letter-spacing: 0;

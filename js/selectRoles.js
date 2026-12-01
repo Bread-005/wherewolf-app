@@ -124,17 +124,21 @@ function setupRoleSelection() {
         });
     }
 
-    document.getElementById("discuss-time-save-button").addEventListener("click", () => {
+    const MIN_DISCUSS_TIME = 5;
+    const MAX_DISCUSS_TIME = 600;
+
+    function emitDiscussTime() {
         let discussTime = Number(document.getElementById("discuss-time-input").value) || 0;
-        if (discussTime > 900) discussTime = 600;
+        discussTime = Math.min(MAX_DISCUSS_TIME, Math.max(MIN_DISCUSS_TIME, Math.round(discussTime)));
+        document.getElementById("discuss-time-input").value = discussTime;
         socket.emit("change-discuss-time", discussTime);
-    });
+    }
+
+    document.getElementById("discuss-time-save-button").addEventListener("click", emitDiscussTime);
 
     document.getElementById("discuss-time-input").addEventListener("keypress", (event) => {
         if (event.key === "Enter") {
-            let discussTime = Number(document.getElementById("discuss-time-input").value) || 0;
-            if (discussTime > 900) discussTime = 600;
-            socket.emit("change-discuss-time", discussTime);
+            emitDiscussTime();
         }
     });
 

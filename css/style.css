@@ -489,7 +489,7 @@ body {
                 align-items: center;
                 position: absolute;
                 top: 3.5%;
-                left: 12.5%;
+                left: 20%;
                 transform: translateX(-50%);
                 color: white;
                 gap: 5px;
@@ -497,6 +497,7 @@ body {
 
                 input {
                     border-radius: 10px;
+                    width: 124px;
                 }
 
                 @media (max-width: 600px) {

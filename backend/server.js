@@ -887,8 +887,9 @@ io.on("connection", async (socket) => {
 
     socket.on("change-discuss-time", (discussTime) => {
         const lobby = findLobbyBySocketId();
-        if (lobby) {
-            lobby.discussTime = discussTime;
+        const roundedDiscussTime = Math.round(Number(discussTime));
+        if (lobby && Number.isFinite(roundedDiscussTime)) {
+            lobby.discussTime = Math.min(600, Math.max(5, roundedDiscussTime));
             io.to(lobby.id).emit("update-select-roles-screen", lobby);
             emitToLobby(lobby);
         }
