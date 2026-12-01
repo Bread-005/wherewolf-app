@@ -73,7 +73,7 @@ function makeCardsClickable(type, player, lobby, myIndex, players, yourRandomAct
             const oracleAction = lobby.randomActions.find(action => action.role === "Oracle").action;
             if (oracleAction.includes("center card?")) {
                 for (const card of cards) {
-                    if (lobby.oracleAnswer.includes("Ok Oracle, you may view the")) {
+                    if (lobby.oracleAnswerType === "view") {
                         if (card.name === "middle-card1" && !oracleAction.includes("left")) {
                             getCardElement(card.id).style.cursor = "default";
                         }
@@ -84,7 +84,7 @@ function makeCardsClickable(type, player, lobby, myIndex, players, yourRandomAct
                             getCardElement(card.id).style.cursor = "default";
                         }
                     }
-                    if (lobby.oracleAnswer.includes("You may look at")) {
+                    if (lobby.oracleAnswerType === "view-other-one" || lobby.oracleAnswerType === "view-other-two") {
                         if (card.name === "middle-card1" && oracleAction.includes("left")) {
                             getCardElement(card.id).style.cursor = "default";
                         }
@@ -121,9 +121,7 @@ function makeCardsClickable(type, player, lobby, myIndex, players, yourRandomAct
         if (document.getElementById("cards").querySelectorAll(".selected-card").length === 0) {
             document.getElementById("night-action-text").textContent = allRoles.find(role => role.name === player.startingRole).nightAction;
             if (player.roleChain[0] === "Oracle") {
-                if (!lobby.oracleAnswer.includes("now a Werewolf card")) {
-                    document.getElementById("night-action-text").textContent = lobby.oracleAnswer;
-                }
+                document.getElementById("night-action-text").textContent = lobby.oracleInstruction;
             }
             if (player.startingRole === "Paranormal Investigator" && player.didFirstPart) {
                 document.getElementById("night-action-text").textContent = "Now you may view 1 more player's card.";
@@ -264,6 +262,79 @@ function apprenticeTannerSeesTanner() {
     document.getElementById("ok-button").style.display = "flex";
 }
 
+function countSelectedCards(lobby) {
+    return lobby.cards.filter(card => getCardElement(card.id).classList.contains("selected-card")).length;
+}
+
+/**
+ * Shows the Oracle's own UI: question with yes/no, then the answer and the follow-up action.
+ */
+function showOracleOwnActions(lobby, player, players, myIndex, oracleAction) {
+    const hasSelectedCard = countSelectedCards(lobby) > 0;
+    if (!lobby.oracleAnswer) {
+        if (!hasSelectedCard) {
+            document.getElementById("night-action-text").textContent = "Oracle: " + oracleAction.action;
+        }
+        document.getElementById("yes-button").style.display = "flex";
+        document.getElementById("no-button").style.display = "flex";
+        return;
+    }
+    document.getElementById("yes-button").style.display = "none";
+    document.getElementById("no-button").style.display = "none";
+    if (player.hasDoneNightAction) {
+        document.getElementById("night-action-text").textContent = "Waiting for the other players ...";
+        return;
+    }
+    if (!hasSelectedCard) {
+        document.getElementById("night-action-text").textContent = lobby.oracleInstruction;
+    }
+    if (lobby.oracleInstruction) {
+        makeCardsClickable("center", player, lobby, myIndex, players, oracleAction);
+    }
+}
+
+/**
+ * Runs the Oracle phase. It comes before every other night action.
+ * 1. Everyone sees the question. Players confirm it. The Oracle answers and acts.
+ * 2. Everyone sees question and answer and confirms again.
+ * @returns {boolean} true while the Oracle phase blocks the rest of the night
+ */
+function showOraclePhase(lobby, player, players, myIndex) {
+    const oracleAction = lobby.randomActions.find(randomAction => randomAction.role === "Oracle");
+    if (!oracleAction) {
+        return false;
+    }
+    const confirmSeenButton = document.getElementById("confirm-seen-button");
+    const nightActionText = document.getElementById("night-action-text");
+
+    if (lobby.oracleAnswerRevealed) {
+        if (players.every(otherPlayer => oracleAction.seenAnswerPlayers.includes(otherPlayer.name))) {
+            return false;
+        }
+        if (oracleAction.seenAnswerPlayers.includes(player.name)) {
+            confirmSeenButton.style.display = "none";
+            nightActionText.textContent = "Waiting for the other players ...";
+            return true;
+        }
+        confirmSeenButton.style.display = "flex";
+        nightActionText.textContent = "Oracle question: " + oracleAction.action + "\nAnswer: " + lobby.oracleAnswer;
+        return true;
+    }
+
+    if (player.roleChain[0] === "Oracle") {
+        showOracleOwnActions(lobby, player, players, myIndex, oracleAction);
+        return true;
+    }
+    if (oracleAction.seenPlayers.includes(player.name)) {
+        confirmSeenButton.style.display = "none";
+        nightActionText.textContent = "Waiting for the Oracle ...";
+        return true;
+    }
+    confirmSeenButton.style.display = "flex";
+    nightActionText.textContent = "Oracle question: " + oracleAction.action;
+    return true;
+}
+
 function showRoleActions() {
     const lobby = getCurrentLobby();
     if (!lobby) return;
@@ -277,21 +348,20 @@ function showRoleActions() {
     const centerCards = lobby.cards.filter(card => card.isMiddleCard);
     const player = players.find(player => player.id === myId);
     if (!player) return;
+    const myIndex = players.findIndex(p => p.id === myId);
+
+    let yourRandomAction = lobby.randomActions.find(randomAction => randomAction.role === player.startingRole);
+
+    if (showOraclePhase(lobby, player, players, myIndex)) {
+        return;
+    }
+
     if (player.sawWaitMessage) {
         document.getElementById("confirm-waiting-button").style.display = "none";
     }
     document.getElementById("confirm-seen-button").style.display = "none";
-    const myIndex = players.findIndex(p => p.id === myId);
-    let yourRandomAction = lobby.randomActions.find(randomAction => randomAction.role === player.startingRole);
     if (isDoppelganger(player)) {
         yourRandomAction = lobby.randomActions.find(randomAction => randomAction.role === "Doppelganger-" + player.startingRole);
-    }
-    if (lobby.selectedRoles.find(role => role.name === "Oracle") && player.roleChain[0] !== "Oracle") {
-        if (!lobby.oracleAnswer || lobby.randomActions.find(action => action.role === "Oracle").action.includes("like to exchange") &&
-            lobby.oracleAnswer.includes("go ahead") && lobby.cards.find(card => !card.isMiddleCard && card.roleChain[0] === "Oracle" && !card.hasDoneNightAction)) {
-            document.getElementById("night-action-text").textContent = "Waiting for the Oracle to answer their question ...";
-            return;
-        }
     }
     if (player.hasDoneNightAction) {
         document.getElementById("ok-button").style.display = "none";
@@ -330,34 +400,6 @@ function showRoleActions() {
         document.getElementById("night-action-text").textContent = "waiting for some roles to perform their action before you ...";
     }
     if (document.getElementById("confirm-waiting-button").style.display === "flex") return;
-
-    if (player.roleChain[0] === "Oracle") {
-        if (lobby.cards.filter(c => getCardElement(c.id).classList.contains("selected-card")).length === 0) {
-            document.getElementById("night-action-text").textContent = "Oracle: " + yourRandomAction?.action;
-        }
-        if (!lobby.oracleAnswer) {
-            document.getElementById("yes-button").style.display = "flex";
-            document.getElementById("no-button").style.display = "flex";
-        }
-        if (lobby.oracleAnswer) {
-            if (lobby.cards.filter(c => getCardElement(c.id).classList.contains("selected-card")).length === 0) {
-                document.getElementById("night-action-text").textContent = lobby.oracleAnswer;
-            }
-            if (lobby.oracleAnswer.includes("stays on the Villager team") || lobby.oracleAnswer.includes("keeps their card") || lobby.oracleAnswer === "Ok, then you don´t look at it.") {
-                document.getElementById("ok-button").style.display = "flex";
-            }
-            document.getElementById("yes-button").style.display = "none";
-            document.getElementById("no-button").style.display = "none";
-
-            if (lobby.oracleAnswer.includes("go ahead")) {
-                makeCardsClickable("center", player, lobby, myIndex, players, yourRandomAction);
-            }
-            if (lobby.oracleAnswer.includes("ou may")) {
-                makeCardsClickable("center", player, lobby, myIndex, players, yourRandomAction);
-            }
-        }
-        return;
-    }
 
     if (hasToSeeRandomActions(lobby, player)) return;
 
@@ -547,11 +589,11 @@ function confirmButtonAction() {
     }
 
     if (player.roleChain[0] === "Oracle") {
-        if (lobby.oracleAnswer.includes("go ahead")) {
+        if (lobby.oracleAnswerType === "exchange") {
             socket.emit("perform-swap", {priority: -9, swap: [player, selectedCards[0]]});
             animateCardSwap([player, selectedCards[0]], "You swapped your card with " + selectedCards[0].name).then();
         }
-        if (lobby.oracleAnswer.includes("ou may")) {
+        if (lobby.oracleAnswerType.startsWith("view")) {
             viewCard(selectedCards[0], selectedCards[0].viewableStartingRole);
             if (selectedCards.length > 1) {
                 viewCard(selectedCards[1], selectedCards[1].viewableStartingRole);

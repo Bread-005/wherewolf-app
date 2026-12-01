@@ -79,7 +79,7 @@ function buildGameSummary(lobby) {
         if (role.name === "Oracle") {
             const oracle = cards.find(card => card.beginningRole === "Oracle");
             const question = lobby.randomActions.find(action => action.role === "Oracle").action;
-            summaryList.append(buildOracleItem(oracle, question, lobby.oracleAnswer));
+            summaryList.append(buildOracleItem(oracle, question, lobby.oracleAnswer, lobby.oracleAnswerType));
             continue;
         }
         if (!player) continue;
@@ -385,12 +385,12 @@ function buildGameSummary(lobby) {
         summaryList.append(itemDiv);
     }
 
-    function buildOracleItem(oracle, question, answer) {
+    function buildOracleItem(oracle, question, answer, answerType) {
         const itemDiv = document.createElement("div");
         itemDiv.className = "summary-item";
         itemDiv.append(createSummaryCard(oracle.name, oracle.startRole, true, oracle.name.includes("middle-card")));
 
-        const hasAnsweredYes = answer.includes("Congratulations") || answer.includes("go ahead") || answer.includes("you may view the");
+        const hasAnsweredYes = answer.startsWith("Yes");
         const actionText = document.createElement("span");
         actionText.className = "summary-action-text";
         const askedText = `was asked "${question}"`;
@@ -402,12 +402,7 @@ function buildGameSummary(lobby) {
         const followUpText = document.createElement("span");
         followUpText.className = "summary-and-text";
 
-        if (answer.includes("Congratulations")) {
-            followUpText.textContent = "and turned into";
-            targetsContainer.append(followUpText, createSummaryCard("", "Werewolf", true, true));
-            oracle.role = "Werewolf";
-        }
-        if (answer.includes("go ahead") && selectedCards.length > 0) {
+        if (answerType === "exchange" && selectedCards.length > 0) {
             followUpText.textContent = "and swapped with";
             targetsContainer.append(followUpText);
             buildCenterCards([selectedCards[0]], targetsContainer);
@@ -415,7 +410,7 @@ function buildGameSummary(lobby) {
             const swappedCard = cards.find(card => card.name === selectedCards[0].name);
             [oracle.role, swappedCard.role] = [swappedCard.role, oracle.role];
         }
-        if (answer.toLowerCase().includes("you may") && selectedCards.length > 0) {
+        if (answerType.startsWith("view") && selectedCards.length > 0) {
             followUpText.textContent = "and looked at";
             targetsContainer.append(followUpText);
             buildCenterCards(selectedCards, targetsContainer);

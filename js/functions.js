@@ -762,8 +762,7 @@ function hasToSeeRandomActions(lobby, player, ignoreNightOrder = false) {
         }
         if (!action.seenPlayers.includes(player.name) &&
             (ignoreNightOrder || action.nightOrder <= allRoles.find(role => role.name === player.startingRole).nightOrder)) {
-            document.getElementById("night-action-text").textContent = action.role + " action: " + action.action +
-                (action.role === "Oracle" ? "\n Answer: " + lobby.oracleAnswer : "");
+            document.getElementById("night-action-text").textContent = action.role + " action: " + action.action;
             document.getElementById("confirm-seen-button").style.display = "flex";
             return true;
         }

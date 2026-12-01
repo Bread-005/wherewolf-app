@@ -121,6 +121,22 @@ function hasDuskRole(selectedRoles) {
     return selectedRoles.some(role => allRoles.find(role1 => role1.name === role.name)?.isDuskRole === true);
 }
 
+// After these answers the Oracle has nothing left to do, so their night action ends at once.
+const ORACLE_ANSWER_TYPES_WITHOUT_ACTION = ["keep", "view-none"];
+
+/**
+ * A player has seen a random action when they confirmed it.
+ * The Oracle action has a second step: the answer (seenAnswerPlayers).
+ * @param {object} action
+ * @param {string} playerName
+ * @returns {boolean}
+ */
+function hasSeenRandomAction(action, playerName) {
+    const hasSeenAction = action.seenPlayers.includes(playerName);
+    const hasSeenAnswer = !action.seenAnswerPlayers || action.seenAnswerPlayers.includes(playerName);
+    return hasSeenAction && hasSeenAnswer;
+}
+
 /**
  * Dusk ends when no player with a dusk action (nightOrder below 0) is still open
  * and everyone has seen the random actions of those roles (Oracle).
@@ -134,7 +150,7 @@ function areDuskActionsDone(lobby, players) {
         !player.hasDoneNightAction && getNightOrder(player.startingRole) < 0);
     const areDuskRandomActionsSeen = lobby.randomActions
         .filter(action => action.nightOrder < 0)
-        .every(action => players.every(player => action.seenPlayers.includes(player.name)));
+        .every(action => players.every(player => hasSeenRandomAction(action, player.name)));
     return !isAnyDuskActionOpen && areDuskRandomActionsSeen;
 }
 
@@ -300,6 +316,9 @@ io.on("connection", async (socket) => {
             tempMessages: [],
             selectedEditions: ["base game"],
             oracleAnswer: "",
+            oracleAnswerType: "",
+            oracleInstruction: "",
+            oracleAnswerRevealed: false,
             hasDusk: false,
             duskActionsDone: false,
             pendingMarkExchanges: [],
@@ -395,6 +414,9 @@ io.on("connection", async (socket) => {
                 for (const action of lobby.randomActions) {
                     if (!action.seenPlayers.includes(player.name)) {
                         action.seenPlayers.push(player.name);
+                    }
+                    if (action.seenAnswerPlayers && !action.seenAnswerPlayers.includes(player.name)) {
+                        action.seenAnswerPlayers.push(player.name);
                     }
                 }
             }
@@ -513,12 +535,15 @@ io.on("connection", async (socket) => {
                 }
             }
             addRandomAction("Oracle", -9, [
-                {text: "Would you like to turn into a Werewolf?", amount: 10},
                 {text: "Would you like to exchange your card with one from the center?", amount: 20},
                 {text: "Would you like to view the left center card?", amount: 10},
                 {text: "Would you like to view the middle center card?", amount: 10},
                 {text: "Would you like to view the right center card?", amount: 10}
             ]);
+            const oracleAction = lobby.randomActions.find(action => action.role === "Oracle");
+            if (oracleAction) {
+                oracleAction.seenAnswerPlayers = [];
+            }
             const randomBlobActions = [];
             if (players.length === 3) {
                 randomBlobActions.push({text: "Only the Blob itself is part of the Blob.", amount: 3});
@@ -573,6 +598,9 @@ io.on("connection", async (socket) => {
             lobby.randomActions = [];
             lobby.tempMessages = [];
             lobby.oracleAnswer = "";
+            lobby.oracleAnswerType = "";
+            lobby.oracleInstruction = "";
+            lobby.oracleAnswerRevealed = false;
             lobby.hasDusk = false;
             lobby.duskActionsDone = false;
             lobby.pendingMarkExchanges = [];
@@ -610,15 +638,17 @@ io.on("connection", async (socket) => {
 
                 const players = getPlayers(lobby);
 
+                if (!lobby.oracleAnswerRevealed && isOracleAnswerRevealable(lobby, players)) {
+                    lobby.oracleAnswerRevealed = true;
+                    emitToLobby(lobby);
+                }
+
                 if (lobby.cards.find(card => card.isMiddleCard && card.roleChain[0] === "Oracle") && !lobby.oracleAnswer) {
-                    if (lobby.nightTimer > 3 + Math.floor(Math.random() * 10)) {
-                        const randomAnswers = ["yes", "no"];
-                        if (lobby.randomActions.find(action => action.role === "Oracle").action.includes("Werewolf?")) {
-                            randomAnswers.push("no", "no");
-                        }
-                        const randomOracleAnswer = shuffle(randomAnswers)[0];
-                        submitOracleAnswer(randomOracleAnswer);
+                    const oracleQuestion = lobby.randomActions.find(action => action.role === "Oracle");
+                    if (!players.every(player => oracleQuestion.seenPlayers.includes(player.name))) {
+                        return;
                     }
+                    submitOracleAnswer(shuffle(["yes", "no"])[0]);
                     return;
                 }
 
@@ -659,7 +689,7 @@ io.on("connection", async (socket) => {
                 }
                 for (const player of players) {
                     for (const action of lobby.randomActions) {
-                        if (!action.seenPlayers.includes(player.name)) {
+                        if (!hasSeenRandomAction(action, player.name)) {
                             return;
                         }
                     }
@@ -852,7 +882,7 @@ io.on("connection", async (socket) => {
                     player.hasDoneNightAction = true;
                     player.hasClickedConfirm = true;
                     if (hasOpenMarkAction ||
-                        player.roleChain[0] === "Oracle" && lobby.oracleAnswer?.includes("go ahead") && player.roleChain.length === 1 ||
+                        player.roleChain[0] === "Oracle" && lobby.oracleAnswerType === "exchange" && player.roleChain.length === 1 ||
                         player.startingRole === "Copycat" || player.startingRole === "Doppelganger" || player.startingRole === "Alpha Wolf" && !player.hasDoneExtraWolfAction ||
                         player.startingRole === "Witch" && (player.witchHasViewedCard || player.didFirstPart) || player.startingRole === "Drunk" && !lobby.pendingSwaps.find(swap => swap.priority === 8) ||
                         !player.mayDoLateAction && allRoles.find(role => role.name === player.startingRole)?.nightOrder >= 9) {
@@ -1005,7 +1035,9 @@ io.on("connection", async (socket) => {
                 submitOracleAnswer(oracleAnswer);
             }
             if (player.roleChain[0] === "Oracle") {
-                if (lobby.oracleAnswer.includes("turn into") && player.startingRole === "Werewolf" || lobby.oracleAnswer.includes("go ahead") ||
+                if (ORACLE_ANSWER_TYPES_WITHOUT_ACTION.includes(lobby.oracleAnswerType)) {
+                    player.hasDoneNightAction = true;
+                } else if (lobby.oracleAnswerType === "exchange" ||
                     lobby.randomActions.find(action => action.role === "Oracle").action.includes("Would you like to view")) {
                     player.hasClickedConfirm = false;
                 }
@@ -1129,6 +1161,13 @@ io.on("connection", async (socket) => {
                         updateLobby();
                         return;
                     }
+                    if (action.seenAnswerPlayers && !action.seenAnswerPlayers.includes(player.name)) {
+                        if (lobby.oracleAnswerRevealed) {
+                            action.seenAnswerPlayers.push(player.name);
+                            updateLobby();
+                        }
+                        return;
+                    }
                 }
                 if (player.bumpedList.length > 0) {
                     player.bumpedList = [];
@@ -1152,7 +1191,7 @@ io.on("connection", async (socket) => {
                 nightOrder: nightOrder,
                 role: roleName,
                 action: array[0],
-                seenPlayers: roleName !== "Oracle" && roleName !== "Blob" ? [lobby.cards.find(card => card.role === roleName).name] : []
+                seenPlayers: roleName !== "Blob" ? [lobby.cards.find(card => card.role === roleName).name] : []
             });
 
             if (roleName !== "Oracle" && roleName !== "Blob" && lobby.selectedRoles.find(role => role.name === "Doppelganger")) {
@@ -1166,53 +1205,71 @@ io.on("connection", async (socket) => {
         }
     }
 
+    /**
+     * Everyone sees the Oracle answer when all players have seen the question
+     * and the Oracle has finished their action.
+     * A disconnected Oracle counts as finished.
+     * @param {object} lobby
+     * @param {object[]} players
+     * @returns {boolean}
+     */
+    function isOracleAnswerRevealable(lobby, players) {
+        const oracleAction = lobby.randomActions.find(action => action.role === "Oracle");
+        if (!oracleAction || !lobby.oracleAnswer) {
+            return false;
+        }
+        if (!players.every(player => oracleAction.seenPlayers.includes(player.name))) {
+            return false;
+        }
+        const oraclePlayer = players.find(player => player.roleChain[0] === "Oracle");
+        return !oraclePlayer || oraclePlayer.hasDoneNightAction || oraclePlayer.id.includes("-disconnected");
+    }
+
     function submitOracleAnswer(answer) {
         const lobby = findLobbyBySocketId();
         if (lobby) {
             const oracleAction = lobby.randomActions.find(action => action.role === "Oracle");
-            if (oracleAction.action.includes("turn into a Werewolf?")) {
-                if (answer === "yes") {
-                    lobby.oracleAnswer = "Congratulations the Oracle card is now a Werewolf card!";
-                    const card = lobby.cards.find(card => card.roleChain[0] === "Oracle");
-                    if (card) {
-                        card.role = "Werewolf";
-                        card.roleChain.push("Werewolf");
-                        card.team = "Werewolf";
-                        card.viewableStartingRole = "Werewolf";
-                        card.viewableStartingTeam = "Werewolf";
-                        card.startingRole = "Werewolf";
-                    }
-                }
-                if (answer === "no") {
-                    lobby.oracleAnswer = "Ok, the Oracle stays on the Villager team!";
-                }
-            }
             if (oracleAction.action.includes("like to exchange")) {
                 if (answer === "yes") {
-                    lobby.oracleAnswer = "Ok Oracle, go ahead and exchange your card with one from the center!";
+                    setOracleAnswer(lobby, "exchange", "Yes -> The Oracle exchanged their card with one from the center.",
+                        "Ok Oracle, go ahead and exchange your card with one from the center.");
                 }
                 if (answer === "no") {
-                    lobby.oracleAnswer = "Ok the Oracle, keeps their card!";
+                    setOracleAnswer(lobby, "keep", "No -> The Oracle kept their card.");
                 }
             }
             if (oracleAction.action.includes("center card?")) {
                 if (answer === "yes") {
-                    lobby.oracleAnswer = "Ok Oracle, you may view the " + oracleAction.action.split("the ")[1].split(" ")[0] + " center card";
+                    const askedCard = oracleAction.action.split("the ")[1].split(" ")[0];
+                    setOracleAnswer(lobby, "view", "Yes -> The Oracle viewed the " + askedCard + " center card.",
+                        "Ok Oracle, you may view the " + askedCard + " center card.");
                 }
                 if (answer === "no") {
                     const randomOracleAnswer = shuffle([1, 2, 3])[0];
                     if (randomOracleAnswer === 1) {
-                        lobby.oracleAnswer = "Ok, then you don´t look at it.";
+                        setOracleAnswer(lobby, "view-none", "No -> The Oracle did not look at any center card.");
                     }
                     if (randomOracleAnswer === 2) {
-                        lobby.oracleAnswer = "You may look at one of the other center cards instead.";
+                        setOracleAnswer(lobby, "view-other-one", "No -> The Oracle may view one of the other center cards.",
+                            "You may look at one of the other center cards instead.");
                     }
                     if (randomOracleAnswer === 3) {
-                        lobby.oracleAnswer = "You may look at two other center cards instead.";
+                        setOracleAnswer(lobby, "view-other-two", "No -> The Oracle may view the other two center cards instead.",
+                            "You may look at two other center cards instead.");
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Stores the Oracle answer.
+     * The type drives the game logic. The answer text is public. The instruction is only for the Oracle.
+     */
+    function setOracleAnswer(lobby, type, answer, instruction = "") {
+        lobby.oracleAnswerType = type;
+        lobby.oracleInstruction = instruction;
+        lobby.oracleAnswer = answer;
     }
 
     socket.on("thing-bump", ({thing, bumped}) => {

@@ -5,9 +5,9 @@
     "team": "Villager",
     "nightOrder": -9,
     "text": "Answer random question",
-    "description": "The Oracle must answer a random question asked publicly which can have varying results.",
-    "nightAction": "Oracle answer the following question.",
-    "nightActionDetailed": "Click one of the options (mostly yes or no). See what you may then do.",
+    "description": "The Oracle must answer a random question that is asked publicly. The result can vary.",
+    "nightAction": "Oracle, answer the following question.",
+    "nightActionDetailed": "Click one of the options (mostly Yes or No). Then see what you may do.",
     "edition": "alien"
   },
   {
