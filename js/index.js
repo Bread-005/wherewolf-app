@@ -2,7 +2,8 @@ import {
     showToast, getNameError, createLobbyDisplay, displayCards, setupButtonEvents,
     viewCard, resetNightActionTexts, clearEverything, getCardElement,
     updateKickMenu, openRolesDisplay, setupGeneralInfo, displaySentinelShieldToken, isHost, showMarkViewing,
-    resetMarkCursors, setCenterMarkVisible, updateMarkTokens, getRoleInfoText
+    resetMarkCursors, setCenterMarkVisible, updateMarkTokens, getRoleInfoText, playBlink,
+    playOneMinuteWarning, playThirtySecondWarning, isMuted, setMuted
 } from "./functions.js";
 import {showVoteResults, showVoteResultBoard} from "./voteResults.js";
 import {setupTokens} from "./tokens.js";
@@ -16,6 +17,7 @@ import {getSavedName, saveName} from "./appStorage.js";
 let lobbies = [];
 let myId = "";
 let allRoles = [];
+let previousLobbyState = null;
 const socket = io("https://wherewolf-server-bhut.onrender.com", {
     transports: ["websocket"]
 });
@@ -25,6 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     allRoles = await fetch("https://wherewolf-server-bhut.onrender.com/roles.json").then(res => res.json());
     document.getElementById("lobby-page").style.display = "flex";
     document.getElementById("game").style.display = "none";
+    document.getElementById("game-info-icon").style.display = "none";
     document.getElementById("enter-name-input").value = getSavedName();
 
     socket.on("connect", () => {
@@ -111,12 +114,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (!lobby) {
             document.getElementById("lobby-page").style.display = "flex";
             document.getElementById("game").style.display = "none";
+            document.getElementById("game-info-icon").style.display = "none";
             document.body.style.backgroundImage = `url("./assets/wherewolf_background_day.png")`;
             createLobbyDisplay();
         }
         if (lobby) {
             document.getElementById("game").style.display = "flex";
             document.getElementById("lobby-page").style.display = "none";
+            document.getElementById("game-info-icon").style.display = "block";
             const players = lobby.cards.filter(card => !card.isMiddleCard);
             const you = players.find(p => p.id === myId);
             document.body.style.backgroundImage = `url("./assets/wherewolf_background_day.png")`;
@@ -173,6 +178,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 updateSelectedRoles(lobby);
             }
             if (lobby.state === "look-at-role") {
+                if (previousLobbyState !== "look-at-role" && !you.hasSeenRole) {
+                    playBlink();
+                }
                 displayCards(lobby);
                 getCardElement(myId).style.opacity = "100%";
                 document.getElementById("show-roles-button").style.display = "flex";
@@ -267,10 +275,20 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
             loadMessages(lobby);
         }
+        previousLobbyState = lobby ? lobby.state : null;
     });
 
     socket.on("start-day", () => {
         resetNightActionTexts();
+    });
+
+    socket.on("time-warning", (remainingSeconds) => {
+        if (remainingSeconds === 60) {
+            playOneMinuteWarning();
+        }
+        if (remainingSeconds === 30) {
+            playThirtySecondWarning();
+        }
     });
 
     socket.on("everyone-voted", () => {
@@ -310,6 +328,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     socket.on("receive-chat-message", (data) => {
         receiveMessage(data);
+    });
+
+    const soundToggleIcon = document.getElementById("sound-toggle-icon");
+    const updateSoundToggleIcon = () => {
+        soundToggleIcon.classList.toggle("fa-volume-high", !isMuted());
+        soundToggleIcon.classList.toggle("fa-volume-xmark", isMuted());
+    };
+    updateSoundToggleIcon();
+    document.getElementById("sound-toggle").addEventListener("click", () => {
+        setMuted(!isMuted());
+        updateSoundToggleIcon();
     });
 
     document.getElementById("game-rules-icon").addEventListener("mouseover", () => {

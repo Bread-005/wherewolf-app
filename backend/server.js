@@ -683,6 +683,14 @@ io.on("connection", async (socket) => {
                         lobby.remainingDiscussTime--;
                         lobby.displayText = "It is now day time - " + formatTime(lobby.remainingDiscussTime);
 
+                        if (lobby.remainingDiscussTime === 60) {
+                            sendMessage(false, "1 minute left!");
+                            io.to(lobby.id).emit("time-warning", 60);
+                        }
+                        if (lobby.remainingDiscussTime === 30) {
+                            sendMessage(false, "30 seconds left!");
+                            io.to(lobby.id).emit("time-warning", 30);
+                        }
                         if (lobby.remainingDiscussTime <= 0) {
                             clearInterval(dayCycle);
                             lobby.state = "voting";

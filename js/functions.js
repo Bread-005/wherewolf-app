@@ -2,7 +2,7 @@ import {allRoles, lobbies, myId, socket} from "./index.js";
 import {getCurrentLobby} from "./lobby.js";
 import {wakeUpMultiple} from "./roleActions.js";
 import {setCardClickEvent, setMarkClickEvent} from "./CardClickEvent.js";
-import {saveName} from "./appStorage.js";
+import {saveName, getSoundMuted, saveSoundMuted} from "./appStorage.js";
 
 // Dusk roles that give out a mark. The mark is named like the role.
 const MARK_GIVER_ROLES = ["Assassin", "Instigator"];
@@ -773,7 +773,70 @@ function playerHasStartingRoleOf(player, startingRoles = []) {
     return startingRoles.find(role => role === player.startingRole);
 }
 
-export {getRoleInfoText, showToast, getNameError,displayCards, viewCard, setupButtonEvents, getCardElement,
+let audioContext = null;
+let isSoundMuted = getSoundMuted();
+
+function isMuted() {
+    return isSoundMuted;
+}
+
+function setMuted(isMutedNow) {
+    isSoundMuted = isMutedNow;
+    saveSoundMuted(isMutedNow);
+}
+
+/**
+ * Plays soft bell pings made with the Web Audio API.
+ * Does nothing if the browser blocks audio before a user interaction.
+ * @param notes List of {frequency, delay} objects. Delay is in seconds.
+ * @param volumeScale Multiplier for the base volume.
+ */
+function playBellNotes(notes, volumeScale = 1) {
+    if (isSoundMuted) {
+        return;
+    }
+    audioContext = audioContext || new AudioContext();
+    audioContext.resume().catch(() => {});
+    const noteDuration = 0.5;
+    const attackDuration = 0.01;
+    const partials = [{multiplier: 1, volume: 0.4}, {multiplier: 2.76, volume: 0.08}];
+    for (const note of notes) {
+        const start = audioContext.currentTime + note.delay;
+        for (const partial of partials) {
+            const gain = audioContext.createGain();
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(partial.volume * volumeScale, start + attackDuration);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + noteDuration);
+            gain.connect(audioContext.destination);
+            const oscillator = audioContext.createOscillator();
+            oscillator.type = "sine";
+            oscillator.frequency.value = note.frequency * partial.multiplier;
+            oscillator.connect(gain);
+            oscillator.start(start);
+            oscillator.stop(start + noteDuration);
+        }
+    }
+}
+
+function playBlink() {
+    playBellNotes([{frequency: 988, delay: 0}, {frequency: 1319, delay: 0.15}]);
+}
+
+/** Calm, falling two-note hint. */
+function playOneMinuteWarning() {
+    playBellNotes([{frequency: 659, delay: 0}, {frequency: 523, delay: 0.25}]);
+}
+
+/** Urgent, rising triple ping. */
+function playThirtySecondWarning() {
+    playBellNotes([
+        {frequency: 1047, delay: 0},
+        {frequency: 1047, delay: 0.15},
+        {frequency: 1047, delay: 0.3}
+    ], 1.3);
+}
+
+export {isMuted, setMuted, playBlink, playOneMinuteWarning, playThirtySecondWarning, getRoleInfoText, showToast, getNameError,displayCards, viewCard, setupButtonEvents, getCardElement,
     resetNightActionTexts, createLobbyDisplay, clearEverything, animateCardSwap,
     updateKickMenu, openRolesDisplay, setupGeneralInfo, displaySentinelShieldToken, isDoppelganger, isHost,
     removeAllImg, hasToSeeRandomActions, playerHasStartingRoleOf, getPublicRole, getMarkElement, setMarkFace,
