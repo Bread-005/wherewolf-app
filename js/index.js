@@ -134,6 +134,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             document.getElementById("vote-result-display").classList.remove("collapsed");
             document.getElementById("role-show-stage-container").style.display = "none";
             document.getElementById("chat-container").style.display = "flex";
+            const isChatReadOnly = lobby.state === "voting";
+            document.getElementById("chat-input").disabled = isChatReadOnly;
+            document.getElementById("chat-input").placeholder = isChatReadOnly ? "Chat is closed" : "Type a message...";
+            document.getElementById("send-chat-button").disabled = isChatReadOnly;
             document.getElementById("roles-warning-container").style.display = "none";
             document.getElementById("select-roles-other-components").style.display = "none";
             document.getElementById("display-text").style.color = "black";
@@ -258,7 +262,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                         document.getElementById("voted-banner" + player.id).style.display = "flex";
                     }
                 }
-                document.getElementById("chat-container").style.display = "none";
             }
             if (lobby.state === "voting-results") {
                 displayCards(lobby);

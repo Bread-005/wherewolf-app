@@ -928,6 +928,9 @@ io.on("connection", async (socket) => {
     }
 
     socket.on("send-chat-message", (message) => {
+        if (findLobbyBySocketId()?.state === "voting") {
+            return;
+        }
         sendMessage(true, message);
     });
 
