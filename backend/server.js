@@ -138,7 +138,8 @@ function hasSeenRandomAction(action, playerName) {
 }
 
 /**
- * Dusk ends when no player with a dusk action (nightOrder below 0) is still open
+ * Dusk ends when no player with a dusk action (nightOrder below 0) is still open,
+ * every other player has clicked ok (hasDoneDuskAction)
  * and everyone has seen the random actions of those roles (Oracle).
  * Copycat and Doppelganger stop blocking once they have copied, because their startingRole changes.
  * @param {object} lobby
@@ -147,7 +148,8 @@ function hasSeenRandomAction(action, playerName) {
  */
 function areDuskActionsDone(lobby, players) {
     const isAnyDuskActionOpen = players.some(player =>
-        !player.hasDoneNightAction && getNightOrder(player.startingRole) < 0);
+        !player.hasDoneNightAction &&
+        (getNightOrder(player.startingRole) < 0 || !player.hasDoneDuskAction));
     const areDuskRandomActionsSeen = lobby.randomActions
         .filter(action => action.nightOrder < 0)
         .every(action => players.every(player => hasSeenRandomAction(action, player.name)));
@@ -225,6 +227,7 @@ io.on("connection", async (socket) => {
         card.team = "Villager";
         card.hasSeenRole = false;
         card.hasDoneNightAction = false;
+        card.hasDoneDuskAction = false;
         card.roleChain = [];
         card.hasSkippedToVote = false;
         card.startingRole = "";
@@ -400,6 +403,7 @@ io.on("connection", async (socket) => {
                 player.hasSeenRole = true;
                 player.hasSeenMark = true;
                 player.hasDoneNightAction = true;
+                player.hasDoneDuskAction = true;
                 player.hasSkippedToVote = true;
                 checkEveryoneHasSeenRole();
                 if (lobby.state === "dusk") {
@@ -628,9 +632,6 @@ io.on("connection", async (socket) => {
             emitLobbyUpdate(lobby);
             let swapsHappened = false;
             let nightEnds = false;
-            let duskActionsDoneAt = null;
-            // dusk lasts at least 10 to 15 seconds, so nobody can tell from its length if a dusk role acts
-            const minDuskDuration = 10 + Math.floor(Math.random() * 6);
             const nightCycle = setInterval(() => {
                 lobby.nightTimer++;
                 lobby.displayText = (lobby.state === "dusk" ? "It is dusk - " : "It is night time - ") + formatTime(lobby.nightTimer);
@@ -656,13 +657,7 @@ io.on("connection", async (socket) => {
                     if (lobby.duskActionsDone) {
                         return;
                     }
-                    if (!areDuskActionsDone(lobby, players)) {
-                        duskActionsDoneAt = null;
-                        return;
-                    }
-                    // wait a random 1 to 5 seconds, so nobody can tell who acted last
-                    duskActionsDoneAt ??= lobby.nightTimer + 1 + Math.floor(Math.random() * 5);
-                    if (lobby.nightTimer >= duskActionsDoneAt && lobby.nightTimer >= minDuskDuration) {
+                    if (areDuskActionsDone(lobby, players)) {
                         applyMarkExchanges(lobby);
                         lobby.duskActionsDone = true;
                     }
@@ -748,6 +743,11 @@ io.on("connection", async (socket) => {
         lobby.nightTimer = 0;
         for (const player of getPlayers(lobby)) {
             player.sawWaitMessage = false;
+            if (MARK_GIVER_ROLES.includes(player.startingRole)) {
+                // mark givers have no night action: they must click ok once the night starts
+                player.hasDoneNightAction = false;
+                player.hasClickedConfirm = false;
+            }
         }
         emitLobbyUpdate(lobby);
     }
@@ -758,6 +758,22 @@ io.on("connection", async (socket) => {
             lobby.cards.find(card => card.id === socket.id).hasSeenMark = true;
             startNightIfEveryoneSawMark(lobby);
         }
+    });
+
+    /**
+     * A player without a dusk action (nightOrder 0 or higher) clicked ok.
+     */
+    socket.on("has-clicked-dusk-ok", () => {
+        const lobby = findLobbyBySocketId();
+        if (!lobby || lobby.state !== "dusk") {
+            return;
+        }
+        const player = lobby.cards.find(card => card.id === socket.id);
+        if (!player || getNightOrder(player.startingRole) < 0) {
+            return;
+        }
+        player.hasDoneDuskAction = true;
+        updateLobby();
     });
 
     socket.on("has-clicked-ok-or-do-nothing", (hasClickedOk) => {
@@ -877,6 +893,9 @@ io.on("connection", async (socket) => {
             if (player) {
                 player.id = socket.id;
                 leavingPlayerNames = leavingPlayerNames.filter(name => name !== player.name);
+                if (lobby.state === "dusk") {
+                    player.hasDoneDuskAction = true;
+                }
                 if (isNightOrDusk(lobby) && !player.hasDoneNightAction) {
                     const hasOpenMarkAction = MARK_GIVER_ROLES.includes(player.startingRole) && !player.hasClickedConfirm;
                     player.hasDoneNightAction = true;

@@ -379,14 +379,17 @@ function showRoleActions() {
     }
     if (document.getElementById("ok-button").style.display === "flex") return;
     if (lobby.state === "dusk" && allRoles.find(role => role.name === player.startingRole).nightOrder >= 0) {
-        // Dusk only ends after everyone has seen the dusk random actions (Oracle).
-        if (hasToSeeRandomActions(lobby, player)) {
+        if (player.hasDoneDuskAction) {
+            document.getElementById("night-action-text").textContent = "waiting for the dusk phase to end ...";
             return;
         }
-        document.getElementById("night-action-text").textContent = "waiting for the dusk phase to end ...";
+        document.getElementById("night-action-text").textContent = "You do not have a dusk action.";
+        document.getElementById("ok-button").dataset.isDuskAction = "true";
+        document.getElementById("ok-button").style.display = "flex";
         return;
     }
-    if (allRoles.find(role => role.name === player.startingRole).nightOrder > 100) {
+    if (allRoles.find(role => role.name === player.startingRole).nightOrder > 100 ||
+        lobby.state === "night" && isMarkGiver(player)) {
         document.getElementById("night-action-text").textContent = "You do not have a night action.";
         document.getElementById("ok-button").style.display = "flex";
     }

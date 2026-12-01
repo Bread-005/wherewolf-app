@@ -354,7 +354,13 @@ function setupButtonEvents() {
         resetNightActionTexts();
     });
     document.getElementById("ok-button").addEventListener("click", () => {
-        socket.emit("has-clicked-ok-or-do-nothing", true);
+        const okButton = document.getElementById("ok-button");
+        if (okButton.dataset.isDuskAction === "true") {
+            delete okButton.dataset.isDuskAction;
+            socket.emit("has-clicked-dusk-ok");
+        } else {
+            socket.emit("has-clicked-ok-or-do-nothing", true);
+        }
         resetNightActionTexts();
     });
     document.getElementById("confirm-seen-button").addEventListener("click", () => {
