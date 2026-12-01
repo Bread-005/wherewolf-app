@@ -152,6 +152,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 displaySentinelShieldToken(players);
             }
             updateKickMenu(lobby);
+            if (document.getElementById("roles-display").style.right === "0px") {
+                openRolesDisplay(lobby);
+            }
             if (document.getElementById("general-rules-list").querySelectorAll(".dynamic-rule").length === 0 && you.role) {
                 setupGeneralInfo(you, lobby.selectedRoles);
             }
@@ -167,12 +170,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (lobby.state === "waiting") {
                 displayCards(lobby);
                 clearEverything();
+                document.getElementById("show-roles-button").style.display = "flex";
             }
             if (lobby.state === "select-roles") {
                 displayCards(lobby);
                 getCardElement(myId).style.opacity = "0%";
                 document.getElementById("select-roles-screen").style.display = "grid";
-                document.getElementById("show-roles-button").style.display = "none";
+                document.getElementById("show-roles-button").style.display = "flex";
                 document.getElementById("discuss-time-private").style.display = "none";
                 document.getElementById("edition-filters").querySelectorAll("label").forEach(label => label.style.cursor = "default");
                 if (isHost()) {
@@ -382,8 +386,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupChatBoxInteractions();
 
     socket.on("update-selected-roles", (lobby) => {
+        lobbies = lobbies.map(existingLobby => existingLobby.id === lobby.id ? lobby : existingLobby);
         updateSelectedRoles(lobby);
         updateMarkTokens(lobby);
+        if (document.getElementById("roles-display").style.right === "0px") {
+            openRolesDisplay(lobby);
+        }
     });
 
     document.getElementById("yes-button").addEventListener("click", () => {

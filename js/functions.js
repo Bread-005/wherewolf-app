@@ -469,7 +469,6 @@ function clearEverything() {
         document.getElementById("display-text-2").textContent = "";
         document.getElementById("display-text-3").textContent = "";
         document.getElementById("night-action-text").textContent = "";
-        document.getElementById("show-roles-button").style.display = "none";
         document.getElementById("continue-button").style.display = "none";
         document.getElementById("do-nothing-button").style.display = "none";
         document.getElementById("confirm-button").style.display = "none";
@@ -621,6 +620,14 @@ function openRolesDisplay(lobby) {
 
     display.append(title);
 
+    if (lobby.selectedRoles.length === 0) {
+        const emptyText = document.createElement("p");
+        emptyText.id = "roles-display-empty";
+        emptyText.textContent = "No roles selected yet";
+        display.append(emptyText);
+        return;
+    }
+
     const roles = [];
 
     for (const role of lobby.selectedRoles) {
@@ -636,22 +643,17 @@ function openRolesDisplay(lobby) {
 
     for (const role of roles) {
         const container = document.createElement("div");
-        container.className = "mini-role-card";
-
-        const name = document.createElement("div");
-        name.className = "mini-role-name";
-        name.textContent = role.name;
+        container.className = "card";
 
         const img = document.createElement("img");
         img.src = "./images/" + role.name.toLowerCase().replace(/ /g, "_") + ".png";
         img.alt = role.name;
-        img.className = "mini-role-img";
 
         const ability = document.createElement("div");
-        ability.className = "mini-role-ability";
+        ability.className = "card-ability";
         ability.textContent = role.text;
 
-        container.append(name, img, ability);
+        container.append(img, ability);
         display.append(container);
     }
 }
