@@ -384,6 +384,8 @@ io.on("connection", async (socket) => {
         const lobby = lobbies.find(l => l.cards.find(player => player.id === targetId));
         if (lobby) {
             announceToLobby(lobby, lobby.cards.find(player => player.id === targetId).name + " has left");
+            // Without this the socket keeps receiving messages of the old lobby
+            io.sockets.sockets.get(targetId)?.leave(lobby.id);
             if (lobby.state === "waiting" || lobby.state === "select-roles" || lobby.state === "voting-results") {
                 if (lobby.state === "voting-results") {
                     const player = lobby.cards.find(player => player.id === targetId);

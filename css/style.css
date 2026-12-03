@@ -1144,9 +1144,9 @@ body {
                                     align-items: center;
 
                                     .summary-alpha-card-rotated {
-                                        transform: rotate(-90deg) scale(0.3) !important;
+                                        transform: rotate(-90deg);
                                         transform-origin: center center;
-                                        margin: -100px 0;
+                                        margin: 10px 0;
                                     }
                                 }
 

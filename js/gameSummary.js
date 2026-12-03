@@ -461,7 +461,7 @@ function buildGameSummary(lobby) {
             if (isAlphaWolf) {
                 cardElement = createSummaryCard(centerCard4.name, centerCard4.role, true, true);
             }
-            cardElement.className = "summary-alpha-card-rotated";
+            cardElement.classList.add("summary-alpha-card-rotated");
 
             alphaRow.append(cardElement);
             middleCardsWrapper.append(alphaRow);
