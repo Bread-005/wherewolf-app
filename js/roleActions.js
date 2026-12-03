@@ -5,50 +5,92 @@ import {
 import {allRoles, myId, socket} from "./index.js";
 import {getCurrentLobby} from "./lobby.js";
 
+const SWAPPER_ROLES = ["Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"];
+
 function isUnusedSwapper(player) {
-    return !player.hasDoneNightAction && (player.startingRole === "Alpha Wolf" || player.startingRole === "Robber" ||
-        player.startingRole === "Witch" || player.startingRole === "Troublemaker" ||
-        player.startingRole === "Village Idiot" || player.startingRole === "Drunk");
+    return !player.hasDoneNightAction && SWAPPER_ROLES.includes(player.startingRole);
 }
 
-function mustWait(player, role) {
-    return player.roleChain[0] === role ||
-        player.roleChain[0] === "Copycat" && player.selectedCards[0]?.role !== "Doppelganger" && player.startingRole === role;
+const ROLES_TO_WAIT_FOR = {
+    "Doppelganger": ["Sentinel"],
+    "Assassin": ["Sentinel"],
+    "Instigator": ["Sentinel"],
+    "Werewolf": ["Copycat", "Doppelganger"],
+    "Cow": ["Copycat", "Doppelganger"],
+    "Alpha Wolf": ["Copycat", "Sentinel", "Doppelganger"],
+    "Mystic Wolf": ["Copycat", "Sentinel", "Doppelganger", "Alpha Wolf"],
+    "Minion": ["Copycat", "Doppelganger"],
+    "Apprentice Tanner": ["Copycat", "Doppelganger"],
+    "Mason": ["Copycat", "Doppelganger"],
+    "Seer": ["Sentinel", "Doppelganger", "Alpha Wolf"],
+    "Apprentice Seer": ["Doppelganger", "Alpha Wolf"],
+    "Paranormal Investigator": ["Sentinel", "Doppelganger", "Alpha Wolf"],
+    "Robber": ["Sentinel", "Doppelganger", "Alpha Wolf"],
+    "Witch": ["Sentinel", "Doppelganger", "Alpha Wolf"],
+    "Troublemaker": ["Sentinel"],
+    "Village Idiot": ["Sentinel"],
+    "Drunk": ["Sentinel"],
+    "Insomniac": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot"],
+    "Squire": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot"],
+    "Beholder": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot"],
+    "Revealer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"],
+    "Exposer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"],
+    "Mortician": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"],
+    "Thing": ["Sentinel", "Doppelganger"]
+};
+const EARLY_ROLES = ["Copycat", "Sentinel", "Doppelganger"];
+// a Doppelganger acts right away with these roles, so he only waits for early roles
+const INSTANT_DOPPELGANGER_ROLES = ["Seer", "Apprentice Seer", "Paranormal Investigator", "Robber", "Witch",
+    "Troublemaker", "Village Idiot", "Drunk", "Alpha Wolf", "Mystic Wolf", "Thing"];
+
+// the saw-wait flag is sent before the action, so early roles that are waited for
+// only count as finished after their action
+function hasFinishedWaiting(player, you, rolesToWaitFor, lobby) {
+    const isAwaitedEarlyRole = EARLY_ROLES.includes(player.startingRole) &&
+        rolesToWaitFor.includes(player.startingRole);
+    if (isAwaitedEarlyRole && player.id !== you.id) {
+        return player.hasDoneNightAction;
+    }
+    return player.hasDoneNightAction || player.hasClickedConfirm || player.sawWaitMessage ||
+        lobby.state === "dusk" && player.hasDoneDuskAction;
 }
 
-function shouldWaitForCopycatAndDoppelganger(players, lobby, length, waitTime1) {
-    const hasCopycatOrDoppelgangerPlayer = players.find(otherPlayer =>
-        otherPlayer.startingRole === "Copycat" ||
-        otherPlayer.roleChain[0] === "Copycat" && otherPlayer.selectedCards[0].role === "Doppelganger" && !otherPlayer.hasCopiedRole ||
-        otherPlayer.startingRole === "Doppelganger");
-
-    const hasCopycatOrDoppelgangerInCenter =
-        lobby.cards.find(card => card.isMiddleCard && card.roleChain[0] === "Copycat") ||
-        lobby.cards.find(card => card.isMiddleCard && card.roleChain[0] === "Doppelganger");
-
-    return Boolean(hasCopycatOrDoppelgangerPlayer) ||
-        Boolean(hasCopycatOrDoppelgangerInCenter) && (length < players.length - 2 || lobby.nightTimer < waitTime1);
+function isInstantDoppelganger(player) {
+    return isDoppelganger(player) && INSTANT_DOPPELGANGER_ROLES.includes(player.startingRole);
 }
 
-function shouldWaitForAlphaWolfAndDoppelganger(players, centerCards, player, lobby, length, waitTime2) {
-    const hasBlockingPlayer = players.find(otherPlayer =>
-        otherPlayer.startingRole === "Copycat" && centerCards.find(card => card.startingRole === "Sentinel" || card.startingRole === "Doppelganger" || card.startingRole === "Alpha Wolf") ||
-        otherPlayer.roleChain[0] === "Copycat" && otherPlayer.selectedCards[0]?.role === "Doppelganger" && isUnusedSwapper(otherPlayer) ||
-        otherPlayer.startingRole === "Doppelganger" ||
-        otherPlayer.roleChain[0] === "Doppelganger" && isUnusedSwapper(otherPlayer) && player.roleChain[0] !== "Doppelganger" ||
-        otherPlayer.startingRole === "Alpha Wolf" && !otherPlayer.hasDoneNightAction &&
-            (!player.startingRole.toLowerCase().includes("wolf") || player.startingRole === "Mystic Wolf" && player.hasMetWerewolves)
-    );
-    const hasBlockingMiddleCard = lobby.cards.find(card =>
-        card.isMiddleCard && (
-            card.roleChain[0] === "Doppelganger" ||
-            card.startingRole === "Alpha Wolf" &&
-                (!player.startingRole.toLowerCase().includes("wolf") || player.startingRole === "Mystic Wolf" && player.hasMetWerewolves)
-        )
-    );
+function getRolesToWaitFor(player) {
+    const rolesToWaitFor = ROLES_TO_WAIT_FOR[player.startingRole] ?? [];
+    if (isInstantDoppelganger(player)) {
+        return rolesToWaitFor.filter(role => role === "Sentinel");
+    }
+    return rolesToWaitFor;
+}
 
-    return Boolean(hasBlockingPlayer) ||
-        Boolean(hasBlockingMiddleCard) && (length < players.length - 1 || lobby.nightTimer < waitTime2);
+function isAnyRoleStillActive(player, rolesToWaitFor, players, centerCards) {
+    const isRoleOpen = players.some(otherPlayer =>
+        rolesToWaitFor.includes(otherPlayer.startingRole) && !otherPlayer.hasDoneNightAction);
+    // a Copycat may still copy the Sentinel from the middle
+    const mayCopySentinel = rolesToWaitFor.includes("Sentinel") &&
+        players.some(otherPlayer => otherPlayer.startingRole === "Copycat") &&
+        centerCards.some(card => card.startingRole === "Sentinel");
+    // a Doppelganger swaps right away, so his swap is still open after he copied a swapper
+    const hasOpenDoppelgangerSwap = rolesToWaitFor.includes("Doppelganger") &&
+        players.some(otherPlayer => otherPlayer.id !== player.id && isDoppelganger(otherPlayer) &&
+            isUnusedSwapper(otherPlayer));
+    return isRoleOpen || mayCopySentinel || hasOpenDoppelgangerSwap;
+}
+
+function isWaitingForOtherRoles(player, players, centerCards, lobby) {
+    const rolesToWaitFor = getRolesToWaitFor(player);
+    const isAnyRoleSelected = lobby.selectedRoles.some(role => rolesToWaitFor.includes(role.name));
+    if (!isAnyRoleSelected) {
+        return false;
+    }
+    // an instant Doppelganger only waits for the Sentinel, not for the wait clicks of others
+    const areOthersFinished = isInstantDoppelganger(player) ||
+        players.every(otherPlayer => hasFinishedWaiting(otherPlayer, player, rolesToWaitFor, lobby));
+    return !areOthersFinished || isAnyRoleStillActive(player, rolesToWaitFor, players, centerCards);
 }
 
 function makeCardsClickable(type, player, lobby, myIndex, players, yourRandomAction) {
@@ -356,9 +398,6 @@ function showRoleActions() {
         return;
     }
 
-    if (player.sawWaitMessage) {
-        document.getElementById("confirm-waiting-button").style.display = "none";
-    }
     document.getElementById("confirm-seen-button").style.display = "none";
     if (isDoppelganger(player)) {
         yourRandomAction = lobby.randomActions.find(randomAction => randomAction.role === "Doppelganger-" + player.startingRole);
@@ -366,10 +405,14 @@ function showRoleActions() {
     if (player.hasDoneNightAction) {
         document.getElementById("ok-button").style.display = "none";
         document.getElementById("do-nothing-button").style.display = "none";
-        document.getElementById("night-action-text").textContent = "waiting until every player has done their night actions ...";
+        document.getElementById("night-action-text").textContent = lobby.state === "dusk"
+            ? "waiting for the dusk phase to end ..."
+            : "waiting until every player has done their night actions ...";
         lobby.cards.forEach(card => removeAllImg(card.id));
 
-        if (hasToSeeRandomActions(lobby, player, true)) return;
+        if (hasToSeeRandomActions(lobby, player, true)) {
+            return;
+        }
         if (player.bumpedList.length > 0) {
             document.getElementById("night-action-text").textContent = player.bumpedList.join(" and ") + " is the Thing!";
             document.getElementById("confirm-seen-button").style.display = "flex";
@@ -402,54 +445,19 @@ function showRoleActions() {
         document.getElementById("ok-button").style.display !== "flex") {
         document.getElementById("night-action-text").textContent = "waiting for some roles to perform their action before you ...";
     }
-    if (document.getElementById("confirm-waiting-button").style.display === "flex") return;
 
     if (hasToSeeRandomActions(lobby, player)) return;
 
-    if (players.find(p => p.startingRole === "Copycat") && centerCards.find(card => card.startingRole === "Sentinel") && player.startingRole !== "Copycat") {
-        return;
-    }
-    if (players.find(p => p.startingRole === "Sentinel" && !p.hasDoneNightAction) && player.startingRole !== "Copycat" && player.startingRole !== "Sentinel") {
-        return;
-    }
-    if (players.find(p => p.startingRole === "Doppelganger") && players.find(p => p.startingRole === "Sentinel") &&
-        player.startingRole !== "Copycat" && player.startingRole !== "Sentinel" && player.startingRole !== "Doppelganger") {
-        return;
+    if (player.sawWaitMessage) {
+        document.getElementById("confirm-waiting-button").style.display = "none";
     }
 
-    const length = players.filter(p => p.hasClickedConfirm || p.sawWaitMessage).length;
-    const waitTime1 = (8 + Math.floor(Math.random() * 10)) + (lobby.selectedRoles.find(role => role.name === "Oracle") ? Math.floor(Math.random() * 10) : 0);
-    const waitTime2 = (13 + Math.floor(Math.random() * 10)) + (lobby.selectedRoles.find(role => role.name === "Oracle") ? Math.floor(Math.random() * 10) : 0);
-
-    if (shouldWaitForCopycatAndDoppelganger(players, lobby, length, waitTime1)) {
-        if (player.startingRole.toLowerCase().includes("wolf") || player.startingRole === "Cow" || player.startingRole === "Minion" ||
-            player.startingRole === "Mason" || player.startingRole === "Apprentice Tanner") {
-            if (!player.sawWaitMessage) {
-                document.getElementById("confirm-waiting-button").style.display = "flex";
-            }
-            return;
+    // roles that must wait for other roles may only act if everyone clicked a button or is done
+    if (isWaitingForOtherRoles(player, players, centerCards, lobby)) {
+        if (!player.sawWaitMessage) {
+            document.getElementById("confirm-waiting-button").style.display = "flex";
         }
-    }
-
-    if (shouldWaitForAlphaWolfAndDoppelganger(players, centerCards, player, lobby, length, waitTime2)) {
-        if (player.startingRole.toLowerCase().includes("wolf") || mustWait(player, "Mystic Wolf") || mustWait(player, "Seer") ||
-            mustWait(player, "Apprentice Seer") || mustWait(player, "Paranormal Investigator") || mustWait(player, "Robber") ||
-            mustWait(player, "Witch")) {
-            if (!player.sawWaitMessage) {
-                document.getElementById("confirm-waiting-button").style.display = "flex";
-            }
-            return;
-        }
-    }
-
-    if (player.startingRole === "Insomniac" || player.startingRole === "Revealer" || player.startingRole === "Exposer" ||
-        player.startingRole === "Mortician" || player.startingRole === "Beholder" || player.startingRole === "Squire") {
-        if (length < players.length - 1 || !player.mayDoLateAction || lobby.nightTimer < (13 + Math.floor(Math.random() * 7))) {
-            if (!player.sawWaitMessage) {
-                document.getElementById("confirm-waiting-button").style.display = "flex";
-            }
-            return;
-        }
+        return;
     }
 
     if (!player.sawWaitMessage) {
