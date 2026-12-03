@@ -169,6 +169,17 @@
     "edition": "base game"
   },
   {
+    "id": 36,
+    "name": "Thing",
+    "team": "Villager",
+    "nightOrder": 4.1,
+    "text": "Let a neighbor know of you",
+    "description": "The Thing may alert one of their neighbours that they are the Thing.",
+    "nightAction": "Bump the nearest shoulder of the player to your left or right.",
+    "nightActionDetailed": "If you click one of your neighbors' cards you select it. If you click 'confirm', your selected neighbor will learn that you are the Thing.",
+    "edition": "bonus"
+  },
+  {
     "id": 6,
     "name": "Seer",
     "team": "Villager",
@@ -333,17 +344,6 @@
     "nightAction": "You may look at a card from ... (random action of: yourself, either neighbor, left neighbor, right neighbor, both neighbors.",
     "nightActionDetailed": "If you can decide between one of your neighbors and you click a card, you select it. If you click 'confirm', you view your selected card. If you do not have a choice which card to view, the Website automatically displays the correct card(s).",
     "edition": "alien"
-  },
-  {
-    "id": 36,
-    "name": "Thing",
-    "team": "Villager",
-    "nightOrder": 13.2,
-    "text": "Let a neighbor know of you",
-    "description": "The Thing may alert one of their neighbours that they are the Thing.",
-    "nightAction": "Bump the nearest shoulder of the player to your left or right.",
-    "nightActionDetailed": "If you click one of your neighbors' cards you select it. If you click 'confirm', your selected neighbor will learn that you are the Thing.",
-    "edition": "bonus"
   },
   {
     "id": 1,
