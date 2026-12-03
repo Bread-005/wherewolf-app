@@ -450,6 +450,12 @@ function showRoleActions() {
 
     if (player.sawWaitMessage) {
         document.getElementById("confirm-waiting-button").style.display = "none";
+        // show the bump before the player acts
+        if (player.bumpedList.length > 0) {
+            document.getElementById("night-action-text").textContent = player.bumpedList.join(" and ") + " is the Thing!";
+            document.getElementById("confirm-seen-button").style.display = "flex";
+            return;
+        }
     }
 
     // roles that must wait for other roles may only act if everyone clicked a button or is done
