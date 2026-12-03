@@ -18,7 +18,7 @@ This is a test project, not a production project.
 ## Repository Structure
 
 ```
-index.html, wiki.html, js/, css/, assets/, images/   # frontend — see below
+index.html, wiki.html, js/, css/, assets/   # frontend — see below
 backend/                                             # backend — see below (also holds roles.json)
 ```
 
@@ -43,7 +43,7 @@ css/
   style.css         # Main styles
   buttons.css       # Button component styles
 assets/           # Background images, card backs, mark/token images
-images/           # Role card images (one PNG per role, snake_case filename)
+  images/           # Role card images (one PNG per role, snake_case filename)
 ```
 
 ## Architecture
@@ -79,26 +79,11 @@ Each state branch in `index.js` shows/hides DOM elements and calls helpers from 
 
 ### Adding a New Role (Frontend)
 
-1. Add a PNG to `images/` — filename must be `rolename_with_underscores.png` (lowercase).
+1. Add a PNG to `assets/images/` — filename must be `rolename_with_underscores.png` (lowercase).
 2. Add an entry to `backend/roles.json` with `name`, `edition`, `image`, and `text`.
 3. If the role requires a unique night action UI, add a handler in `roleActions.js`.
 
 ## Backend
-
-### Commands
-
-All commands must be run inside the Docker container — never directly on the host.
-
-```bash
-# Build the image
-docker build -t wherewolf-server backend/
-
-# Run (requires env vars for MongoDB Atlas)
-docker run -p 3003:3003 \
-  -e DATABASE_USERNAME=<user> \
-  -e DATABASE_PASSWORD=<pass> \
-  wherewolf-server
-```
 
 The server starts with `npm start` → `node server.js` and listens on port 3003.
 
@@ -129,7 +114,7 @@ Pure function `evaluateVotingResults(lobby, players)` — no I/O. Mutates `lobby
 
 **Lobby** — `{ id, name, cards[], state, selectedRoles[], pendingSwaps[], discussTime, randomActions[], oracleAnswer, ... }`
 
-**Card** — represents either a player or a middle card (`isMiddleCard: true`). Tracks the full role history in `roleChain[]` (index 0 = starting role, last = current role), night-action flags, vote, etc.
+**Card** — represents either a player or a middle card (`isMiddleCard: true`). Tracks the full role history in `roleChain[]` (index 0 = starting role, last = current role) and the mark history in `markChain[]` (last = current mark), night-action flags, vote, etc.
 
 ### Game State Machine
 
@@ -138,7 +123,7 @@ waiting → select-roles → look-at-role → [dusk →] night → day → votin
 ```
 
 - `dusk` is skipped if no selected role has `isDuskRole: true` in `roles.json` (`hasDuskRole` in `server.js`).
-- In a dusk game every player starts with `mark = "Clarity"`. Mark roles overwrite it (Assassin: `"Assassin"`).
+- In a dusk game every player starts with `markChain = ["Clarity"]`. Mark roles push their mark onto `markChain` (Assassin: `"Assassin"`). The last entry is the current mark.
 - Dusk ends when `duskActionsDone` is true and every player has `hasSeenMark` (`check-has-seen-mark`).
 
 - The night cycle runs as a `setInterval` on the server, advancing once all players have acted and all `randomActions` have been acknowledged.

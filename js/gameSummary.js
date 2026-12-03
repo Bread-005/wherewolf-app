@@ -24,7 +24,7 @@ function buildGameSummary(lobby) {
         if (isViewed) {
             const img = document.createElement("img");
             const fileName = roleName.toLowerCase().replace(/ /g, "_");
-            img.src = `./images/${fileName}.png`;
+            img.src = `./assets/images/${fileName}.png`;
             img.className = "summary-card-img";
             cardDiv.append(img);
         }
