@@ -911,10 +911,12 @@ body {
 
             #chat-input-area {
                 display: flex;
+                flex-shrink: 0;
                 border-top: 1px solid #34495e;
 
                 #chat-input {
                     flex-grow: 1;
+                    min-width: 0;
                     background: transparent;
                     border: none;
                     color: white;
@@ -923,6 +925,9 @@ body {
                 }
 
                 #send-chat-button {
+                    flex-shrink: 0;
+                    min-width: 30px;
+                    min-height: 30px;
                     background: #34495e;
                     border: none;
                     color: white;

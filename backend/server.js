@@ -289,6 +289,9 @@ io.on("connection", async (socket) => {
         if (name.toLowerCase() === "system") {
             return "Your name may not be 'System'";
         }
+        if (name.toLowerCase() === "no-one") {
+            return "Your name may not be 'No-one'";
+        }
         return "";
     }
 
