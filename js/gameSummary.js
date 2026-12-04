@@ -1,4 +1,5 @@
 import {allRoles} from "./index.js";
+import {describeNightAction, describeOracle, describeBlobTask, describeMark, describeRandomActions, describeCows} from "./learnedText.js";
 
 const ROLES_WITH_OWN_COPY_ENTRY = ["Insomniac", "Minion", "Squire", "Beholder", "Apprentice Tanner", "Mortician", "Assassin"];
 
@@ -11,30 +12,103 @@ function findCopiedRole(doppelganger, cards) {
     return copiedRole === "Copycat" ? doppelganger.selectedCards[1]?.role : copiedRole;
 }
 
+/**
+ * Stores what each player learned in an entry, so "What I learned" can read it later.
+ * @param {HTMLElement} itemDiv
+ * @param {Object<string, string>} linesByPlayerName
+ */
+function setLearnedLines(itemDiv, linesByPlayerName) {
+    itemDiv.dataset.lines = JSON.stringify(linesByPlayerName);
+}
+
+function createSummaryCard(name, roleName, isViewed = true, isMiddleCard = false) {
+    const cardDiv = document.createElement("div");
+    cardDiv.className = "summary-card";
+
+    if (isViewed) {
+        const img = document.createElement("img");
+        const fileName = roleName.toLowerCase().replace(/ /g, "_");
+        img.src = `./assets/images/${fileName}.png`;
+        img.className = "summary-card-img";
+        cardDiv.append(img);
+    }
+    if (!isMiddleCard) {
+        const nameLabel = document.createElement("span");
+        nameLabel.className = "summary-card-name";
+        nameLabel.textContent = name;
+        cardDiv.append(nameLabel);
+    }
+    return cardDiv;
+}
+
+/**
+ * Builds the full game summary and shows the button for it.
+ * @param {object} lobby
+ */
 function buildGameSummary(lobby) {
     document.getElementById("game-summary-button").style.display = "flex";
 
     const summaryList = document.getElementById("summary-list");
     summaryList.innerHTML = "";
+    renderSummary(lobby, summaryList);
+}
 
-    const createSummaryCard = (name, roleName, isViewed = true, isMiddleCard = false) => {
-        const cardDiv = document.createElement("div");
-        cardDiv.className = "summary-card";
+/**
+ * Collects what the given player did and learned during the night, in the order it happened.
+ * The mark comes after dusk and before the night.
+ * @param {object} lobby
+ * @param {string} playerName
+ * @returns {string[]}
+ */
+function getWhatILearnedLines(lobby, playerName) {
+    // The replay runs for all roles, because earlier swaps change what later roles see.
+    const replayList = document.createElement("div");
+    renderSummary(lobby, replayList);
 
-        if (isViewed) {
-            const img = document.createElement("img");
-            const fileName = roleName.toLowerCase().replace(/ /g, "_");
-            img.src = `./assets/images/${fileName}.png`;
-            img.className = "summary-card-img";
-            cardDiv.append(img);
-        }
-        if (!isMiddleCard) {
-            const nameLabel = document.createElement("span");
-            nameLabel.className = "summary-card-name";
-            nameLabel.textContent = name;
-            cardDiv.append(nameLabel);
-        }
-        return cardDiv;
+    const personalEntries = [...replayList.children]
+        .map(item => ({nightOrder: Number(item.dataset.nightOrder), text: JSON.parse(item.dataset.lines)[playerName]}))
+        .filter(entry => entry.text);
+    // The Cow has no entry in the replay, because it never changes a card.
+    const cowText = describeCows(lobby)[playerName];
+    if (cowText) {
+        personalEntries.push({nightOrder: allRoles.find(role => role.name === "Cow").nightOrder, text: cowText});
+    }
+    // Public entries come first, so they stay before the personal result of the same role.
+    const entries = [...describeRandomActions(lobby), ...personalEntries].sort((first, second) => first.nightOrder - second.nightOrder);
+
+    const myCard = lobby.cards.find(card => card.name === playerName);
+    if (myCard.markChain.length > 0) {
+        const firstNightIndex = entries.findIndex(entry => entry.nightOrder >= 0);
+        const markEntry = {nightOrder: 0, text: describeMark(myCard.markChain.at(-1))};
+        entries.splice(firstNightIndex === -1 ? entries.length : firstNightIndex, 0, markEntry);
+    }
+    const startedAsText = `You started as ${myCard.roleChain[0]}.`;
+    if (entries.length === 0) {
+        return [startedAsText, "You had nothing to do and learned nothing during the night."];
+    }
+    return [startedAsText, ...entries.map(entry => entry.text)];
+}
+
+/**
+ * Fills the "What I learned" panel for the given player.
+ * @param {object} lobby
+ * @param {string} playerName
+ */
+function buildWhatILearnedPanel(lobby, playerName) {
+    const list = document.getElementById("what-i-learned-list");
+    list.innerHTML = "";
+    for (const line of getWhatILearnedLines(lobby, playerName)) {
+        const listItem = document.createElement("li");
+        listItem.textContent = line;
+        list.append(listItem);
+    }
+}
+
+function renderSummary(lobby, summaryList) {
+    // The night order lets "What I learned" place the mark right after dusk.
+    const appendItem = (item, role) => {
+        item.dataset.nightOrder = role.nightOrder;
+        summaryList.append(item);
     };
 
     const roles = [{nightOrder: 2, name: "Werewolf"}];
@@ -54,7 +128,8 @@ function buildGameSummary(lobby) {
         return {
             name: card.name,
             role: card.roleChain[0],
-            selectedCards: card.selectedCards,
+            // Copy, because the replay below removes entries from this array.
+            selectedCards: card.selectedCards?.map(selected => ({...selected})),
             beginningRole: card.roleChain[0],
             doppelgangerCopy: "",
             startRole: card.roleChain[0]
@@ -79,12 +154,12 @@ function buildGameSummary(lobby) {
         if (role.name === "Oracle") {
             const oracle = cards.find(card => card.beginningRole === "Oracle");
             const question = lobby.randomActions.find(action => action.role === "Oracle").action;
-            summaryList.append(buildOracleItem(oracle, question, lobby.oracleAnswer, lobby.oracleAnswerType));
+            appendItem(buildOracleItem(oracle, question, lobby.oracleAnswer, lobby.oracleAnswerType), role);
             continue;
         }
         if (!player) continue;
         if (role.name === "Blob") {
-            summaryList.append(buildBlobItem(player, lobby.randomActions.find(action => action.role === "Blob").action));
+            appendItem(buildBlobItem(player, lobby.randomActions.find(action => action.role === "Blob").action), role);
             continue;
         }
         if (role.nightOrder > 100) continue;
@@ -96,6 +171,17 @@ function buildGameSummary(lobby) {
 
         const itemDiv = document.createElement("div");
         itemDiv.className = "summary-item";
+        // Must run before the replay below changes cards and selections for this entry.
+        setLearnedLines(itemDiv, describeNightAction({
+            roleName: role.name,
+            player,
+            selectedCards: player.selectedCards,
+            cards,
+            lobby,
+            players,
+            hasOwnCopyEntry: ROLES_WITH_OWN_COPY_ENTRY.includes(copiedRole),
+            isCopy,
+        }));
 
         // build actionText
         const actionText = document.createElement("span");
@@ -375,19 +461,22 @@ function buildGameSummary(lobby) {
         if (role.name === "Mortician") {
             const randomActionRole = isCopy ? "Doppelganger-Mortician" : "Mortician";
             const randomAction = lobby.randomActions.find(action => action.role === randomActionRole).action;
+            let resultText = actionText.textContent;
             if (randomAction.includes("yourself")) {
-                actionText.textContent = "looked at themself";
+                resultText = "looked at themself";
                 targetsContainer.append(createSummaryCard(player.name, player.role));
-
             }
+            actionText.textContent = "";
+            actionText.append(`was told "${randomAction}"`, document.createElement("br"), resultText);
         }
         itemDiv.append(targetsContainer);
-        summaryList.append(itemDiv);
+        appendItem(itemDiv, role);
     }
 
     function buildOracleItem(oracle, question, answer, answerType) {
         const itemDiv = document.createElement("div");
         itemDiv.className = "summary-item";
+        setLearnedLines(itemDiv, describeOracle({oracle, question, answer, answerType, cards}));
         itemDiv.append(createSummaryCard(oracle.name, oracle.startRole, true, oracle.name.includes("middle-card")));
 
         const hasAnsweredYes = answer.startsWith("Yes");
@@ -429,17 +518,12 @@ function buildGameSummary(lobby) {
     function buildBlobItem(player, randomAction) {
         const itemDiv = document.createElement("div");
         itemDiv.className = "summary-item";
+        // The Blob task is public, so "What I learned" gets it from describeRandomActions.
+        setLearnedLines(itemDiv, {});
 
         const actionText = document.createElement("span");
         actionText.className = "summary-action-text";
-        const neighbors = randomAction.match(/(\d+) players (on each side|to your left|to your right)/);
-        if (neighbors) {
-            const [, amount, position] = neighbors;
-            const playerWord = amount === "1" ? "player" : "players";
-            actionText.textContent = `was told to keep themselves and the ${amount} ${playerWord} ${position.replace("your", "their")} alive`;
-        } else {
-            actionText.textContent = "was told to keep themselves alive";
-        }
+        actionText.textContent = `was told to ${describeBlobTask(randomAction, "themselves", "their")}`;
 
         itemDiv.append(createSummaryCard(player.name, player.startRole));
         itemDiv.append(actionText);
@@ -480,4 +564,4 @@ function buildGameSummary(lobby) {
     }
 }
 
-export {buildGameSummary};
+export {buildGameSummary, buildWhatILearnedPanel};

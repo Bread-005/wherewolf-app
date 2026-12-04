@@ -489,6 +489,8 @@ function clearEverything() {
         document.querySelectorAll(".role-token").forEach(token => token.remove());
         document.getElementById("general-rules-list").querySelectorAll(".dynamic-rule").forEach(element => element.remove());
         document.getElementById("game-summary-button").style.display = "none";
+        document.getElementById("what-i-learned-container").style.display = "none";
+        document.getElementById("what-i-learned-panel").style.display = "none";
         document.getElementById("game-summary-overlay").style.display = "none";
         setCenterMarkVisible(false);
     }

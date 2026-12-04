@@ -9,9 +9,9 @@ import {showVoteResults, showVoteResultBoard} from "./voteResults.js";
 import {setupTokens} from "./tokens.js";
 import {sendMessage, receiveMessage, loadMessages, sendConsoleMessage, setupChatBoxInteractions} from "./chat.js";
 import {confirmButtonAction, showRoleActions} from "./roleActions.js";
-import {buildGameSummary} from "./gameSummary.js";
+import {buildGameSummary, buildWhatILearnedPanel} from "./gameSummary.js";
 import {setupRoleSelection, updateSelectedRoles,} from "./selectRoles.js";
-import {getCurrentLobby} from "./lobby.js";
+import {getCurrentLobby, getMyPlayer} from "./lobby.js";
 import {getSavedName, saveName} from "./appStorage.js";
 
 let lobbies = [];
@@ -229,6 +229,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 document.getElementById("display-text").style.color = "white";
                 document.getElementById("night-action-text").style.color = "white";
             }
+            if (lobby.state === "day" || lobby.state === "voting") {
+                document.getElementById("what-i-learned-container").style.display = "flex";
+            }
             if (lobby.state === "day") {
                 document.getElementById("display-text").textContent = lobby.displayText;
                 document.getElementById("night-action-text").textContent = "";
@@ -268,6 +271,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 }
             }
             if (lobby.state === "voting-results") {
+                document.getElementById("what-i-learned-container").style.display = "none";
                 displayCards(lobby);
                 document.getElementById("vote-result-display").style.display = "grid";
                 document.getElementById("role-show-stage-container").style.display = "flex";
@@ -366,6 +370,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("game-summary-button").addEventListener("click", () => {
         document.getElementById("game-summary-overlay").style.display = "flex";
+    });
+
+    document.getElementById("what-i-learned-button").addEventListener("click", () => {
+        const panel = document.getElementById("what-i-learned-panel");
+        if (panel.style.display === "block") {
+            panel.style.display = "none";
+            return;
+        }
+        const lobby = getCurrentLobby();
+        buildWhatILearnedPanel(lobby, getMyPlayer(lobby).name);
+        panel.style.display = "block";
     });
 
     document.getElementById("close-summary").addEventListener("click", () => {

@@ -67,18 +67,26 @@ function getRolesToWaitFor(player) {
     return rolesToWaitFor;
 }
 
+/**
+ * A Copycat that has not copied yet may still become this role by copying it from the middle.
+ * Then the role will act later, so others must keep waiting for it.
+ */
+function mayCopyFromCenter(roleName, rolesToWaitFor, players, centerCards) {
+    return rolesToWaitFor.includes(roleName) &&
+        players.some(otherPlayer => otherPlayer.startingRole === "Copycat") &&
+        centerCards.some(card => card.startingRole === roleName);
+}
+
 function isAnyRoleStillActive(player, rolesToWaitFor, players, centerCards) {
     const isRoleOpen = players.some(otherPlayer =>
         rolesToWaitFor.includes(otherPlayer.startingRole) && !otherPlayer.hasDoneNightAction);
-    // a Copycat may still copy the Sentinel from the middle
-    const mayCopySentinel = rolesToWaitFor.includes("Sentinel") &&
-        players.some(otherPlayer => otherPlayer.startingRole === "Copycat") &&
-        centerCards.some(card => card.startingRole === "Sentinel");
+    const mayCopySentinel = mayCopyFromCenter("Sentinel", rolesToWaitFor, players, centerCards);
+    const mayCopyDoppelganger = mayCopyFromCenter("Doppelganger", rolesToWaitFor, players, centerCards);
     // a Doppelganger swaps right away, so his swap is still open after he copied a swapper
     const hasOpenDoppelgangerSwap = rolesToWaitFor.includes("Doppelganger") &&
         players.some(otherPlayer => otherPlayer.id !== player.id && isDoppelganger(otherPlayer) &&
             isUnusedSwapper(otherPlayer));
-    return isRoleOpen || mayCopySentinel || hasOpenDoppelgangerSwap;
+    return isRoleOpen || mayCopySentinel || mayCopyDoppelganger || hasOpenDoppelgangerSwap;
 }
 
 function isWaitingForOtherRoles(player, players, centerCards, lobby) {
