@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wiki</title>
+    <title>Wherewolf Wiki</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/buttons.css">
     <link rel="stylesheet" crossorigin="anonymous" href="https://core.ontavio.de/font-awesome/6.4.0/css/all.min.css"/>
@@ -11,20 +13,49 @@
 </head>
 <body>
     <div class="wiki-page">
-        <button id="go-back-button" class="button-primary" onclick='window.location = "index.html"'>Go Back</button>
-        <div class="wiki-role-div">
-            <label for="wiki-role-selection">Select Role</label>
-            <select id="wiki-role-selection"></select>
-            <div id="wiki-role-container">
-                <div id="wiki-role-name"></div>
-                <div id="wiki-role-team"></div>
-                <div id="wiki-role-description"></div>
-                <div id="wiki-role-night-action"></div>
-                <div id="wiki-role-night-action-detailed"></div>
-                <div id="wiki-role-special-interactions"></div>
-            </div>
+        <header class="wiki-header">
+            <button id="go-back-button" class="button-primary" onclick='window.location = "index.html"'>
+                <i class="fa-solid fa-arrow-left"></i> Go Back
+            </button>
+            <h1 class="wiki-title">Wherewolf Wiki - Roles Guide</h1>
+        </header>
+        <div class="wiki-layout">
+            <aside class="wiki-sidebar">
+                <h2>Roles</h2>
+                <div class="wiki-sidebar-controls">
+                    <input id="wiki-role-filter" type="search" placeholder="Filter..." aria-label="Filter roles">
+                    <select id="wiki-role-sort" aria-label="Sort roles">
+                        <option value="night-order">Sort: Night order</option>
+                        <option value="name-asc">Sort: A-Z</option>
+                    </select>
+                </div>
+                <div id="wiki-role-list"></div>
+            </aside>
+            <main id="wiki-role-container">
+                <h2 id="wiki-role-name"></h2>
+                <img id="wiki-role-card" alt="">
+                <div class="wiki-role-content">
+                    <h3>Description</h3>
+                    <p id="wiki-role-description"></p>
+                    <ul id="wiki-role-further-description"></ul>
+                    <div id="wiki-role-night-action">
+                        <h3>Night Action</h3>
+                        <p id="wiki-role-night-action-text"></p>
+                    </div>
+                    <div id="wiki-role-night-action-detailed">
+                        <h3>Detailed Night Action</h3>
+                        <p id="wiki-role-night-action-detailed-text"></p>
+                    </div>
+                    <div id="wiki-role-special-interactions">
+                        <h3>Special Interactions</h3>
+                        <ul id="wiki-role-special-interactions-list"></ul>
+                    </div>
+                    <h3>Examples</h3>
+                    <ul id="wiki-role-examples"></ul>
+                </div>
+            </main>
         </div>
-        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px">
+        <div class="wiki-links">
             <a href="./assets/ONUW_Getting_Started.pdf" target="_blank">Game Guide</a>
             <a href="https://cdn.1j1ju.com/medias/0d/2e/7b-one-night-ultimate-werewolf-rulebook.pdf" target="_blank">First 16 roles explained</a>
         </div>

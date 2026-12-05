@@ -22,6 +22,7 @@ const ROLES_TO_WAIT_FOR = {
     "Minion": ["Copycat", "Doppelganger"],
     "Apprentice Tanner": ["Copycat", "Doppelganger"],
     "Mason": ["Copycat", "Doppelganger"],
+    "Thing": ["Sentinel", "Doppelganger"],
     "Seer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing"],
     "Apprentice Seer": ["Doppelganger", "Alpha Wolf", "Thing"],
     "Paranormal Investigator": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing"],
@@ -30,13 +31,12 @@ const ROLES_TO_WAIT_FOR = {
     "Troublemaker": ["Sentinel", "Thing"],
     "Village Idiot": ["Sentinel", "Thing"],
     "Drunk": ["Sentinel", "Thing"],
-    "Insomniac": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Thing"],
-    "Squire": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Thing"],
-    "Beholder": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Thing"],
-    "Revealer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk", "Thing"],
-    "Exposer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk", "Thing"],
-    "Mortician": ["Sentinel", "Doppelganger", "Alpha Wolf", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk", "Thing"],
-    "Thing": ["Sentinel", "Doppelganger"]
+    "Insomniac": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing", "Robber", "Witch", "Troublemaker", "Village Idiot"],
+    "Squire": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing", "Robber", "Witch", "Troublemaker", "Village Idiot"],
+    "Beholder": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing", "Robber", "Witch", "Troublemaker", "Village Idiot"],
+    "Revealer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"],
+    "Exposer": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"],
+    "Mortician": ["Sentinel", "Doppelganger", "Alpha Wolf", "Thing", "Robber", "Witch", "Troublemaker", "Village Idiot", "Drunk"]
 };
 const EARLY_ROLES = ["Copycat", "Sentinel", "Doppelganger"];
 // a Doppelganger acts right away with these roles, so he only waits for early roles

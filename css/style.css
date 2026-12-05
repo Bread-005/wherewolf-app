@@ -1271,77 +1271,311 @@ body {
     }
 
     .wiki-page {
-        background: gray;
-        background: #1a1a2e;
-        color: #e0e0e0;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        padding: 40px 20px;
+        --wiki-gold: #f1c40f;
+        --wiki-team-color: #1e6b2e;
+        --wiki-team-color-dark: #0f4a1c;
+        box-sizing: border-box;
+        width: 100%;
+        height: 95vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        margin: -5px;
+        padding: 8px 40px 20px;
+        color: #fff;
+        font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
 
-        #wiki-role-selection {
-            padding: 10px;
-            border-radius: 8px;
-            background: #16213e;
-            color: white;
-            border: 1px solid #0f3460;
-            margin-bottom: 30px;
-            width: 250px;
+        .wiki-header {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            margin-bottom: 40px;
+
+            #go-back-button {
+                grid-column: 1;
+                grid-row: 1;
+                z-index: 1;
+                justify-self: start;
+                padding: 8px 18px;
+                font-size: 0.95rem;
+                border-radius: 12px;
+                border-color: var(--wiki-gold);
+            }
+
+            .wiki-title {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                text-align: center;
+                margin: 0;
+                font-family: 'Cinzel', serif;
+                font-size: 1.6rem;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                color: #e6c76a;
+                text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+            }
+        }
+
+        .wiki-layout {
+            display: grid;
+            grid-template-columns: 290px 1fr;
+            grid-template-rows: minmax(0, 1fr);
+            flex: 1;
+            min-height: 0;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .wiki-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 100%;
+            padding: 16px;
+            background: rgba(20, 30, 55, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            box-sizing: border-box;
+
+            h2 {
+                margin: 0;
+                font-family: 'Cinzel', serif;
+                font-size: 1rem;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+
+            .wiki-sidebar-controls {
+                display: flex;
+                gap: 8px;
+
+                input,
+                select {
+                    min-width: 0;
+                    padding: 8px 10px;
+                    background: rgba(255, 255, 255, 0.08);
+                    color: #fff;
+                    border: 1px solid rgba(255, 255, 255, 0.25);
+                    border-radius: 8px;
+                    font-size: 0.8rem;
+                }
+
+                input {
+                    flex: 1;
+                }
+
+                option {
+                    color: #000;
+                }
+            }
+
+            #wiki-role-list {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                overflow-y: auto;
+                padding-right: 6px;
+            }
+
+            .wiki-role-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 6px 10px;
+                color: #fff;
+                font-size: 0.85rem;
+                text-align: left;
+                background: rgba(30, 107, 46, 0.7);
+                border: 2px solid rgba(255, 255, 255, 0.12);
+                border-radius: 10px;
+                cursor: pointer;
+
+                img {
+                    width: 28px;
+                    height: 28px;
+                    object-fit: cover;
+                    border-radius: 6px;
+                }
+
+                .wiki-role-item-name {
+                    flex: 1;
+                }
+
+                .wiki-role-item-star {
+                    display: none;
+                    color: var(--wiki-gold);
+                }
+
+                &.team-werewolf {
+                    background: rgba(140, 30, 50, 0.75);
+                }
+
+                &.team-tanner {
+                    background: rgba(140, 95, 30, 0.75);
+                }
+
+                &.team-other {
+                    background: rgba(70, 70, 80, 0.75);
+                }
+
+                &:hover {
+                    border-color: rgba(241, 196, 15, 0.6);
+                }
+
+                &.selected {
+                    border-color: var(--wiki-gold);
+                    box-shadow: 0 0 10px rgba(241, 196, 15, 0.5);
+
+                    .wiki-role-item-star {
+                        display: inline;
+                    }
+                }
+            }
         }
 
         #wiki-role-container {
-            max-width: 600px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 200px;
+            grid-template-areas:
+                "name card"
+                "content card";
+            gap: 10px 30px;
+            padding: 30px 40px;
+            max-height: 100%;
+            overflow-y: auto;
+            background: linear-gradient(160deg, var(--wiki-team-color), var(--wiki-team-color-dark));
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-top-color: var(--wiki-gold);
             border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
             box-sizing: border-box;
 
+            &.team-werewolf {
+                --wiki-team-color: #8c1e32;
+                --wiki-team-color-dark: #4d0f1b;
+            }
+
+            &.team-tanner {
+                --wiki-team-color: #8c5f1e;
+                --wiki-team-color-dark: #4d330f;
+            }
+
+            &.team-other {
+                --wiki-team-color: #46464f;
+                --wiki-team-color-dark: #25252b;
+            }
+
             #wiki-role-name {
-                font-size: 2.5rem;
-                font-weight: bold;
-                color: #f1c40f;
-                margin-bottom: 5px;
+                grid-area: name;
+                margin: 0;
+                font-family: 'Cinzel', serif;
+                font-size: 2.4rem;
+                color: #e6c76a;
                 text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
             }
 
-            #wiki-role-team {
-                display: inline-block;
-                padding: 5px 15px;
-                border-radius: 20px;
-                font-size: 0.8rem;
-                text-transform: uppercase;
-                letter-spacing: 1px;
-                margin-bottom: 20px;
+            #wiki-role-card {
+                grid-area: card;
+                width: 100%;
+                border: 4px solid #d8b865;
+                border-radius: 12px;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
             }
 
-            #wiki-role-night-action {
-                font-style: italic;
-                font-size: 1.1rem;
-                color: #bdc3c7;
-                border-left: 4px solid #f1c40f;
-                padding-left: 15px;
-                margin: 20px 0;
-                line-height: 1.4;
-            }
+            .wiki-role-content {
+                grid-area: content;
 
-            #wiki-role-night-action-detailed {
-                background: rgba(0, 0, 0, 0.3);
-                padding: 15px;
-                border-radius: 10px;
-                font-size: 0.95rem;
-                line-height: 1.6;
-                color: #ecf0f1;
-            }
+                h3 {
+                    margin: 25px 0 8px;
+                    font-size: 1.05rem;
+                }
 
-            #wiki-role-special-interactions {
-                margin-top: 10px;
+                p {
+                    margin: 0;
+                    line-height: 1.5;
+                    font-size: 0.9rem;
+                }
+
+                #wiki-role-night-action {
+                    font-style: italic;
+                    color: #d5dbdb;
+                    border-left: 4px solid var(--wiki-gold);
+                    padding-left: 15px;
+                    margin-top: 20px;
+
+                    h3 {
+                        margin-top: 0;
+                        color: #e6c76a;
+                    }
+                }
+
+                #wiki-role-night-action-detailed {
+                    margin-top: 25px;
+                    padding: 18px;
+                    background: rgba(0, 0, 0, 0.3);
+                    border-radius: 10px;
+
+                    h3 {
+                        margin-top: 0;
+                    }
+                }
+
+                .wiki-placeholder {
+                    color: #b0b8b8;
+                    font-style: italic;
+                }
             }
         }
 
         a {
             color: beige;
+        }
+
+        .wiki-links {
+            display: flex;
+            gap: 25px;
+            margin-top: 12px;
+            flex-shrink: 0;
+        }
+    }
+
+    @media (max-width: 800px) {
+        .wiki-page {
+            padding: 15px;
+            height: auto;
+            min-height: 100vh;
+            overflow: visible;
+
+            .wiki-header {
+                gap: 15px;
+
+                .wiki-title {
+                    grid-row: 2;
+                    font-size: 1.2rem;
+                }
+            }
+
+            .wiki-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .wiki-sidebar {
+                max-height: 40vh;
+            }
+
+            #wiki-role-container {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "name"
+                    "card"
+                    "content";
+                padding: 20px;
+
+                #wiki-role-card {
+                    max-width: 180px;
+                }
+            }
         }
     }
 

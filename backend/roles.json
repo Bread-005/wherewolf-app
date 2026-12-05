@@ -6,9 +6,22 @@
     "nightOrder": -9,
     "text": "Answer random question",
     "description": "The Oracle must answer a random question that is asked publicly. The result can vary.",
+    "furtherDescription": [
+      "How likely each question is to come up:",
+      "Would you like to exchange your card with one from the center?: 40%",
+      "Would you like to view the left center card?: 20%",
+      "Would you like to view the middle center card?: 20%",
+      "Would you like to view the right center card?: 20%",
+      "For the first question, if the Oracle answers yes, they have to exchange their card with one from the center. If they say no, they do not exchange their card.",
+      "For the 2nd, 3rd and 4th question, if the Oracle answers yes, they view that card. If they say no, they may either view no cards at all, view another center card or view two other center cards. Each outcome has a chance of 33%."
+    ],
     "nightAction": "Oracle, answer the following question.",
     "nightActionDetailed": "Click one of the options (mostly Yes or No). Then see what you may do.",
-    "edition": "alien"
+    "edition": "alien",
+    "examples": [
+      "The Oracle gets asked: 'Would you like to exchange your card with one from the center?'. The Oracle answers yes and exchanges their card with the left center card. They do not know their new role.",
+      "The Oracle gets asked: 'Would you like to view the middle center card?'. The Oracle answers no. For the Oracle's bad fortune they may not view any card."
+    ]
   },
   {
     "id": 20,
@@ -17,9 +30,19 @@
     "nightOrder": -8,
     "text": "View a center card. Copy that role",
     "description": "The Copycat looks at one of the center cards. They take on all the properties of that role, including waking up when that card would've woken up, and doing their night action.",
+    "furtherDescription": [
+      "The Copycat does not exchange their card with the center card they view.",
+      "When other players view the Copycat card, they see Copycat and do not know which team the Copycat is on."
+    ],
     "nightAction": "Look at one of the center cards. You are now a copy of that role. If that role is called, wake up and do that night action.",
     "nightActionDetailed": "If you click a center card, you select it. If you click 'confirm', you view that card and copy it. If your viewed card has a night action, you do it when that role would do it.",
-    "edition": "vampire"
+    "edition": "vampire",
+    "examples": [
+      "The Copycat looks at the left center card. It is a Seer. The Copycat is now a copy of the Seer. When the Seer wakes up, the Copycat wakes up and does the Seer action.",
+      "The Copycat looks at the middle center card. It is a Werewolf. The Copycat is now a Werewolf and joins the Werewolf Team. When the werewolves wake up, the Copycat wakes up with them. The Seer later looks at the Copycat and sees Copycat.",
+      "The Copycat looks at the right center card. It is a Villager. The Copycat is now a Villager. They have no night action and stay on the Villager Team.",
+      "The Copycat looks at the left center card. It is a Mystic Wolf. The Paranormal Investigator views the Copycat. The Paranormal Investigator does not know what team the Copycat is, so the Paranormal Investigator stays on the Villager Team and may view another card."
+    ]
   },
   {
     "id": 19,
@@ -28,9 +51,14 @@
     "nightOrder": -7.9,
     "text": "May place a shield token",
     "description": "The Sentinel may place a Shield Token on any other player's card. A card with a Shield Token cannot be moved or viewed by any player.",
-    "nightAction": "You place a shield token on any player's card except your own.",
+    "nightAction": "You may place a shield token on any player's card except your own.",
     "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you place a shield token onto your selected card.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Sentinel places a shield token on Anna's card. The Seer wants to look at Anna's card. The Seer cannot select it and has to look at another card.",
+      "The Sentinel places a shield token on Anna's card. The Troublemaker wants to swap the cards of Anna and Ben. The Troublemaker cannot select Anna's card and has to swap two other cards.",
+      "The Sentinel places a shield token on the Drunk's card. The Drunk cannot swap their card with a center card. They do nothing and keep their card."
+    ]
   },
   {
     "id": 16,
@@ -40,9 +68,18 @@
     "text": "View another player's card. Copy their role",
     "description": "The Doppelganger must look at another player's card, which causes them to take on the properties of the card they looked at. If they viewed a card that has a night action, they immediately do that action (with some exceptions).",
     "nightAction": "Look at another player's card. You are now a copy of that role. If your new role has a night action, do it now.",
-    "nightActionDetailed": "If you click another player's card you select. If you click 'confirm' you view that card and copy it. If your viewed card has a night action, you immediately do it (with some exceptions).",
-    "specialInteractions": "If the Doppelganger looks at the Copycat, the Doppelganger immediately looks at a center card and copies that role. If that new role has a night action, the Doppelganger immediately does it (with some exceptions).",
-    "edition": "base game"
+    "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm' you view that card and copy it. If your viewed card has a night action, you immediately do it (with some exceptions).",
+    "specialInteractions": [
+      "If the Doppelganger looks at the Copycat, the Doppelganger immediately looks at a center card and copies that role. If that new role has a night action, the Doppelganger immediately does it (with some exceptions).",
+      "If the Doppelganger looks at the Paranormal Investigator and then looks at a Werewolf, the Doppelganger still joins the Werewolf team, but does not wake with the other werewolves."
+    ],
+    "edition": "base game",
+    "examples": [
+      "The Doppelganger views Anna's card. It is a Villager. They are now a Villager and have no further action.",
+      "The Doppelganger views Anna's card. It is a Robber. They immediately do the Robber action. They exchange their card with Ben and view their new card. It is a Werewolf. Ben now has the Doppelganger card.",
+      "The Doppelganger views Anna's card. It is an Insomniac. At the end of the night they wake up like the Insomniac and view their own card. Earlier a Robber may have swapped it. Then the Doppelganger-Insomniac sees a different role.",
+      "The Doppelganger views Anna's card. It is a Werewolf. They are now on the Werewolf Team. When the werewolves wake up, the Doppelganger wakes up with them. They see each other as werewolves."
+    ]
   },
   {
     "id": 43,
@@ -54,7 +91,11 @@
     "nightAction": "Exchange the Mark of the Traitor with any player's mark.",
     "nightActionDetailed": "If you click the mark of any player, you select it. If you click 'confirm' you exchange the Mark of the Traitor with the selected mark.",
     "isDuskRole": true,
-    "edition": "vampire"
+    "edition": "vampire",
+    "examples": [
+      "The Instigator gives the Mark of the Traitor to the Apprentice Seer. At the end of Dusk everyone wakes up to see their Mark. The Apprentice Seer sees the Mark of the Traitor. The Apprentice Seer now only wins if a player on the Villager Team dies.",
+      "The Instigator gives the Mark of the Traitor to themselves. During voting the Instigator receives the most votes and dies. The Instigator does not win, as they need someone else on their team to die."
+    ]
   },
   {
     "id": 42,
@@ -66,7 +107,11 @@
     "nightAction": "Exchange the Mark of the Assassin with any player's mark.",
     "nightActionDetailed": "If you click the mark of any player, you select it. If you click 'confirm' you exchange the Mark of the Assassin with the selected mark.",
     "isDuskRole": true,
-    "edition": "vampire"
+    "edition": "vampire",
+    "examples": [
+      "The Assassin gives the Mark of the Assassin to the Dream Wolf. Everyone wakes up to see their mark. The Dream Wolf sees the Mark of the Assassin. During voting the Dream Wolf dies and because they have the Mark of the Assassin, the Assassin wins with the Villagers.",
+      "The Assassin gives themselves the Mark of the Assassin. During voting the Tanner gets the most votes and dies. The Tanner wins. The Assassin loses, because the player with the Mark of the Assassin did not die."
+    ]
   },
   {
     "id": 4,
@@ -76,8 +121,13 @@
     "text": "See other werewolves.",
     "description": "The Werewolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the center cards.",
     "nightAction": "Werewolves wake up and look for other werewolves. If there is only one werewolf, you may look at a card from the center.",
-    "nightActionDetailed": "When you wake up, all players who are werewolves are shown to you as werewolves. If there are other werewolves click 'ok' to confirm you saw the others. If you woke alone, you may click a center card to select it. If you click 'confirm', you view your selected card.",
-    "edition": "base game"
+    "nightActionDetailed": "When you wake up, all players who are werewolves are shown to you as werewolves. If there are other werewolves click 'ok' to confirm you saw the others. If you woke alone, you may click a center card to select it. If you click 'confirm', you view it. Or click 'do nothing'.",
+    "edition": "base game",
+    "examples": [
+      "There are two werewolves, Anna and Ben. When they wake up, Anna sees Ben as a Werewolf. Ben sees Anna as a Werewolf.",
+      "Anna is the only Werewolf. They may look at one center card. They pick center card 1 and see a Villager.",
+      "Anna is the only Werewolf. They look at center card 2 and see the second Werewolf card."
+    ]
   },
   {
     "id": 5,
@@ -87,7 +137,6 @@
     "text": "See other werewolves.",
     "description": "The Werewolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the center cards.",
     "nightAction": "Werewolves wake up and look for other werewolves. If there is only one werewolf, you may look at a card from the center.",
-    "nightActionDetailed": "When you wake up, all players who are werewolves are shown to you as werewolves. If there are other werewolves click 'ok' to confirm you saw the others. If you woke alone, you may click a center card to select it. If you click 'confirm', you view your selected card.",
     "edition": "base game"
   },
   {
@@ -99,7 +148,12 @@
     "description": "All Werewolves (not the Dream Wolf) learn who the Cow is. The Cow learns if at least one of their neighbors is a werewolf.",
     "nightAction": "",
     "nightActionDetailed": "",
-    "edition": "alien"
+    "edition": "alien",
+    "examples": [
+      "There is one werewolf, but they are not next to the Cow. The Werewolf sees who the Cow is. The Cow learns that they were not tapped.",
+      "There are two werewolves. Both sit next to the Cow. The werewolves see the Cow. The Cow learns that they were tapped. They do not learn that both neighbors are werewolves.",
+      "The Dream Wolf is the only Werewolf and sits next to the Cow. The Dream Wolf does not learn who the Cow is, because they sleep all night. The Cow learns that they were tapped."
+    ]
   },
   {
     "id": 21,
@@ -107,10 +161,13 @@
     "team": "Werewolf",
     "nightOrder": 2.1,
     "text": "Swap center wolf card with other player",
-    "description": "The Alpha Wolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the centre cards. At the start of the game, one additional Werewolf is added to the end of the centre cards, which the Alpha Wolf must swap with any other player's card.",
+    "description": "The Alpha Wolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the center cards. At the start of the game, one additional Werewolf is added to the end of the center cards, which the Alpha Wolf must swap with any other player's card.",
     "nightAction": "You must exchange the center werewolf card with any other player's card.",
     "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you swap the center werewolf card with your selected card.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "There are two werewolves. One is a regular Werewolf and the other is the Alpha Wolf. Both wake up to see each other. The Alpha Wolf then wakes alone and exchanges the center werewolf card with another player. That player does not know they are a Werewolf now."
+    ]
   },
   {
     "id": 23,
@@ -118,10 +175,13 @@
     "team": "Werewolf",
     "nightOrder": 2.2,
     "text": "May view a player's card",
-    "description": "The Mystic Wolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the centre cards. The Mystic Wolf may additionally view any other player's card.",
+    "description": "The Mystic Wolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the center cards. The Mystic Wolf may additionally view any other player's card.",
     "nightAction": "You may look at another player's card.",
     "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you view your selected card.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Mystic Wolf wakes alone. They view the middle center card and see the Hunter. Then with their Mystic Wolf action, they look at their right neighbor's card and see a Mason."
+    ]
   },
   {
     "id": 15,
@@ -130,10 +190,18 @@
     "nightOrder": 3,
     "text": "See werewolves, but they not him",
     "description": "The Minion learns who the werewolves are, but the werewolves don't learn who the minion is.",
+    "furtherDescription": [
+      "If the Minion dies during voting and there are werewolves, the Werewolf Team wins. If the Minion dies and there are no werewolves, the Villager Team wins."
+    ],
     "nightAction": "Werewolves stick out your thumbs so the Minion can see who you are.",
-    "nightActionDetailed": "When you wake up, all players who are werewolves are shown to you as werewolves.",
-    "votingRules": "If you die during voting and there are werewolves, the werewolf team wins. If you die and there are no werewolves, the Villager team wins.",
-    "edition": "base game"
+    "nightActionDetailed": "When you wake up, all players who are werewolves are shown to you as werewolves. If there are none, you see a message. Click 'ok' to continue.",
+    "edition": "base game",
+    "examples": [
+      "There are two werewolves. When the Minion wakes up, the cards of the werewolves are shown to the Minion.",
+      "There are no werewolves. When the Minion wakes up, they see the message that there are no werewolves.",
+      "Voting: There is a Werewolf in the game. Nobody votes for the Werewolf. The Minion gets the most votes and dies. The Werewolf Team wins, because the Werewolf survived.",
+      "Voting: There is no Werewolf in the game. The Minion gets the most votes and dies. The Villager Team wins."
+    ]
   },
   {
     "id": 39,
@@ -144,7 +212,11 @@
     "description": "The Apprentice Tanner learns who the Tanner is. If there is no Tanner, the Apprentice Tanner wins, if they die themselves.",
     "nightAction": "Tanner stick out your thumb so the Apprentice Tanner can see who you are.",
     "nightActionDetailed": "When you wake up, you learn who the Tanner is.",
-    "edition": "bonus"
+    "edition": "bonus",
+    "examples": [
+      "There is no Tanner. The Apprentice Tanner learns that there is no Tanner. If later during voting there still is no Tanner, the Apprentice Tanner wins if they die.",
+      "Anna is the Tanner. The Apprentice Tanner learns that Anna is the Tanner. Anna does not know who the Apprentice Tanner is."
+    ]
   },
   {
     "id": 11,
@@ -154,8 +226,12 @@
     "text": "See the other Mason",
     "description": "The Mason learns who the other Mason(s) are.",
     "nightAction": "Wake up and look for the other Mason.",
-    "nightActionDetailed": "When you wake up, all players who are Masons will be shown to you. If only you wake as a Mason, then the other Mason is in the middle.",
-    "edition": "base game"
+    "nightActionDetailed": "When you wake up, all players who are Masons will be shown to you. Click 'ok' to continue. If only you wake as a Mason, the other Mason is in the center.",
+    "edition": "base game",
+    "examples": [
+      "There are two Masons, Anna and Ben. When they wake up, Anna sees Ben as a Mason. Ben sees Anna as a Mason.",
+      "Anna is the only Mason. The other Mason card is in the center. When Anna wakes up, they see no other Mason. They can deduce that the other Mason card is in the center."
+    ]
   },
   {
     "id": 12,
@@ -177,7 +253,11 @@
     "description": "The Thing may alert one of their neighbours that they are the Thing.",
     "nightAction": "Bump the nearest shoulder of the player to your left or right.",
     "nightActionDetailed": "If you click one of your neighbors' cards you select it. If you click 'confirm', your selected neighbor will learn that you are the Thing.",
-    "edition": "bonus"
+    "edition": "bonus",
+    "examples": [
+      "The Thing bumps the shoulder of their right neighbor. Their right neighbor learns who the Thing is.",
+      "The Thing sits next to the Robber. The Thing bumps the Robber. The Robber learns who the Thing is. Later the Robber robs another player."
+    ]
   },
   {
     "id": 6,
@@ -187,8 +267,13 @@
     "text": "May either view 1 player´s card or 2 center cards",
     "description": "The Seer may view another player's card, or two of the center cards.",
     "nightAction": "You may either look at another player's card or two of the center cards.",
-    "nightActionDetailed": "If you click another player's card, you select it (and unselect all selected center cards). If you click a center card, you select it (and unselect a selected player's card). If you select 1 player's card or exactly 2 center cards, a 'confirm' button appears. If you click 'confirm', you view the selected cards.",
-    "edition": "base game"
+    "nightActionDetailed": "If you click another player's card, you select it (and unselect all selected center cards). If you click a center card, you select it (and unselect a selected player's card). If you select 1 player's card or exactly 2 center cards, a 'confirm' button appears. If you click 'confirm', you view the selected cards. You may also click 'do nothing'.",
+    "edition": "base game",
+    "examples": [
+      "The Seer views the card of Anna. They see a Robber.",
+      "The Seer views the left center card and the right center card. For the left center card they see a Werewolf. For the right center card they see a Troublemaker.",
+      "The Seer chooses not to look at any card."
+    ]
   },
   {
     "id": 17,
@@ -199,7 +284,12 @@
     "description": "The Apprentice Seer may view one of the center cards.",
     "nightAction": "You may look at one of the center cards.",
     "nightActionDetailed": "If you click a center card, you select it. If you click 'confirm', you view your selected card.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Apprentice Seer chooses not to perform their action.",
+      "The Apprentice Seer views the middle center card. It is a Minion.",
+      "The Apprentice Seer views the sideways center card. They see Apprentice Seer. So the Apprentice Seer can deduce that they are a Werewolf now, because the Alpha Wolf has exchanged the sideways werewolf card with the Apprentice Seer."
+    ]
   },
   {
     "id": 31,
@@ -210,7 +300,13 @@
     "description": "The Paranormal Investigator may investigate up to two other players' cards. If they view the card that is not a Villager role, they become that role and gain its win condition.",
     "nightAction": "You may look at up to 2 cards of other players. If you see a role that is not on the Villager team, you are now the role you viewed.",
     "nightActionDetailed": "If you click a player's card, you select it. If you click 'confirm', you view that card. If it is not a Villager role, you are now that role. Otherwise if you select another card and click 'confirm', you view it and again if you see a role that is not on the Villager team, you are that role.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Paranormal Investigator looks at the Tanner. The Paranormal Investigator now has to stop and wins if they themselves die.",
+      "The Paranormal Investigator looks at the Troublemaker. Now the Paranormal Investigator chooses to stop looking.",
+      "The Paranormal Investigator looks at the Copycat. As they cannot know what the Copycat is, they stay on the Villager Team. Then the Paranormal Investigator looks at the Witch.",
+      "The Paranormal Investigator looks at the Mortician. They are now a copy of Mortician and win if either neighbor dies. The Paranormal Investigator does not wake up again when the Mortician is called."
+    ]
   },
   {
     "id": 7,
@@ -219,9 +315,17 @@
     "nightOrder": 6,
     "text": "May swap own card with other player. Then view it",
     "description": "The Robber may swap their card with another player's card. They then view their new card.",
+    "furtherDescription": [
+      "If the Robber exchanges their card with another player and then views a role that were to wake later, the Robber does not wake again. They only wake for their Robber action."
+    ],
     "nightAction": "You may exchange your card with another player's card and then view your new card.",
-    "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you perform the swap.",
-    "edition": "base game"
+    "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you swap and view your new card. Or click 'do nothing'.",
+    "edition": "base game",
+    "examples": [
+      "The Robber swaps cards with Anna. They view their new card. It is a Troublemaker. Later they do not do the Troublemaker action. Anna now has the Robber card.",
+      "The Robber swaps cards with Ben. They view their new card. It is a Werewolf. They are now on the Werewolf Team.",
+      "The Robber chooses not to swap. They keep their card and see nothing."
+    ]
   },
   {
     "id": 22,
@@ -232,7 +336,12 @@
     "description": "The Witch may look at one of the center cards. If they do, they must swap that card with any player's card.",
     "nightAction": "You may look at one of the center cards. If you do you must exchange that card with any player's card.",
     "nightActionDetailed": "If you click a center card, you select it. If you click 'confirm', you see your selected center card. If you viewed a center card and you click a player's card you select it. If you click 'confirm' you swap your selected center card with your selected player's card.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Witch looks at the right center card and sees Werewolf. They then exchange the right center card with their right neighbor.",
+      "The Witch does not do anything.",
+      "The Witch looks at the middle center card and sees Tanner. They then exchange the middle center card with their own card."
+    ]
   },
   {
     "id": 8,
@@ -242,8 +351,12 @@
     "text": "May swap two other players' cards",
     "description": "The Troublemaker may swap the cards of any two other players, without viewing them.",
     "nightAction": "You may exchange cards between two other players.",
-    "nightActionDetailed": "If you click a card, you select it. If you click it again you unselect it. If you selected exactly two other player's cards, a confirm button appears. If you click 'confirm', your two selected cards get swapped.",
-    "edition": "base game"
+    "nightActionDetailed": "If you click a card, you select it. If you click it again you unselect it. If you selected exactly two other players' cards, a confirm button appears. If you click 'confirm', your two selected cards get swapped. Or click 'do nothing'.",
+    "edition": "base game",
+    "examples": [
+      "The Troublemaker swaps the cards of Anna and Ben. The Troublemaker does not view Anna's or Ben's card. Anna and Ben do not know that they were swapped.",
+      "The Troublemaker chooses not to swap any cards."
+    ]
   },
   {
     "id": 34,
@@ -254,7 +367,10 @@
     "description": "The Village Idiot may swap everyone else's card around, either clockwise or anti-clockwise around the table.",
     "nightAction": "You may move everyone's card but your own to left or right.",
     "nightActionDetailed": "Click your left or right neighbor to choose a direction. Confirming will swap all cards (except your own) one position in that direction.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Village Idiot (Dora) moves everyone's card except their own to the right. Anna gets Ben's card. Ben gets Carl's card. Carl gets Anna's card. Dora does not move their own card."
+    ]
   },
   {
     "id": 9,
@@ -264,8 +380,11 @@
     "text": "Swap your card with center",
     "description": "The Drunk must swap their card with one of the center cards, without viewing their new card.",
     "nightAction": "You must exchange your card with one from the center.",
-    "nightActionDetailed": "If you click a center card, you select it. If you click 'confirm', you swap your card with the selected card.",
-    "edition": "base game"
+    "nightActionDetailed": "If you click a center card, you select it. If you click 'confirm', you swap your card with the selected card. You do not see your new card.",
+    "edition": "base game",
+    "examples": [
+      "The Drunk exchanges their card with the left center card. They do not know what they are now."
+    ]
   },
   {
     "id": 10,
@@ -275,8 +394,12 @@
     "text": "Look at your card at night´s end",
     "description": "The Insomniac views their own card at the end of the night.",
     "nightAction": "Look at your card.",
-    "nightActionDetailed": "When all players that do their night action before you, have done their night action, your card gets automatically shown to you.",
-    "edition": "base game"
+    "nightActionDetailed": "When all players that do their night action before you, have done their night action, your card gets automatically shown to you. Click 'ok' to continue.",
+    "edition": "base game",
+    "examples": [
+      "The Insomniac wakes up at the end of the night and sees their card. It is still Insomniac. Nobody swapped it.",
+      "The Robber swapped cards with the Insomniac earlier in the night. The Insomniac now sees Robber. They know that someone took their card."
+    ]
   },
   {
     "id": 38,
@@ -288,7 +411,13 @@
     "nightAction": "Werewolves stick out your thumbs. Squire look at the werewolves' cards.",
     "nightActionDetailed": "When all players that do their night action before you, have done their night action, the werewolves cards get automatically shown to you.",
     "votingRules": "If you die during voting and there are werewolves, the werewolf team wins. If you die and there are no werewolves, the Villager team wins.",
-    "edition": "bonus"
+    "edition": "bonus",
+    "examples": [
+      "The Squire sees the two werewolves still as two werewolves. So the Squire knows the werewolves have not changed.",
+      "The Squire sees the one original Werewolf as a Robber. So most likely the Robber robbed the Werewolf.",
+      "The Squire sees one Werewolf as Werewolf and the other Werewolf as Squire. So most likely a Troublemaker exchanged the cards of a Werewolf and the Squire.",
+      "The Squire learns that there are no werewolves."
+    ]
   },
   {
     "id": 37,
@@ -297,9 +426,17 @@
     "nightOrder": 9.2,
     "text": "Views the Seers' cards at night's end",
     "description": "The Beholder learns who the Seer and Apprentice Seer are, and views their cards at the end of the night to see if they were swapped.",
+    "furtherDescription": [
+      "The Seer and the Apprentice Seer count as a Seer for the Beholder."
+    ],
     "nightAction": "Seer and Apprentice Seer stick out your thumbs. Beholder look at the Seer and Apprentice Seer's card.",
     "nightActionDetailed": "When all players that do their night action before you, have done their night action, the Seer's and Apprentice Seer's card get automatically shown to you.",
-    "edition": "bonus"
+    "edition": "bonus",
+    "examples": [
+      "The Beholder wakes up and sees the Apprentice Seer is still the Apprentice Seer.",
+      "The Beholder learns that there are no Seers.",
+      "The Beholder sees a Werewolf card on the original Seer."
+    ]
   },
   {
     "id": 18,
@@ -307,10 +444,15 @@
     "team": "Villager",
     "nightOrder": 10,
     "text": "May turn over 1 other player's card if village",
-    "description": "The Revealer may turn over any other player's card. If they reveal the card of a player that is not on Team Town, they must turn it face down again; otherwise, they leave it face up.",
+    "description": "The Revealer may turn over any other player's card. If they reveal the card of a player that is not on the Villager Team, they must turn it face down again; otherwise, they leave it face up.",
     "nightAction": "You may turn any other player's card face up. If the card you reveal is not on the villager's team, turn it back over face down.",
     "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you turn it over. If that card is not on the Villager Team, the card turns face down again.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "The Revealer turns over another player's card. It is a Seer. The Seer is on the Villager Team. The card stays face up. All players see that this player is the Seer.",
+      "The Revealer turns over another player's card. It is a Werewolf. The Werewolf is not on the Villager Team. The card turns face down again. The Revealer is the only one who knows that this player is a Werewolf.",
+      "The Revealer turns over the card of the Doppelganger. The Doppelganger looked at a Werewolf during the night. The card still shows the Doppelganger. The card stays face up. The Revealer does not learn that this player is on the Werewolf Team."
+    ]
   },
   {
     "id": 30,
@@ -321,7 +463,11 @@
     "description": "The Exposer may turn over one of the center cards.",
     "nightAction": "You may turn over 1 center card face up.",
     "nightActionDetailed": "If you click a center card, you select it. If you click 'confirm', you turn over your selected card face up.",
-    "edition": "alien"
+    "edition": "alien",
+    "examples": [
+      "The Exposer turns over the left center card. It is a Werewolf. All players can see the card during the day. They know that this Werewolf is not one of the players.",
+      "The Drunk exchanges their card with the middle center card. The middle card is now the Drunk card. Then the Exposer turns over the middle center card. All players see the middle center card as the Drunk."
+    ]
   },
   {
     "id": 32,
@@ -330,9 +476,17 @@
     "nightOrder": 108,
     "text": "If players near you survive, you win",
     "description": "During the night, the Blob will discover who is part of the Blob. They win if they manage to keep all members of the Blob alive.",
+    "furtherDescription": [
+      "When 5 players are playing, the Blob might be told to keep both their neighbors alive.",
+      "When 9 players are playing, the Blob might be told to keep both their neighbors and their neighbors' neighbors alive."
+    ],
     "nightAction": "",
     "nightActionDetailed": "",
-    "edition": "alien"
+    "edition": "alien",
+    "examples": [
+      "There are 5 players playing. The Blob learns that they need to keep themselves and both their neighbors alive. During voting the Blob's right neighbor dies. So the Blob loses.",
+      "There are 7 players playing. The Blob learns that they need to keep themselves and the three players to their left alive. During voting all the players in the Blob survive, so the Blob wins."
+    ]
   },
   {
     "id": 25,
@@ -340,10 +494,23 @@
     "team": "Mortician",
     "nightOrder": 13.1,
     "text": "May view random card. Wins if any neighbor dies",
-    "description": "The Mortician looks at a card randomly, either of themselves or of either of their neighbors.",
+    "description": "The Mortician looks at a card randomly, either of themselves or of either of their neighbors. The Mortician wins if either neighbor dies.",
+    "furtherDescription": [
+      "These are the chances of each random action:",
+      "Look at your own card: 20%",
+      "Look at your left neighbor's card: 20%",
+      "Look at your right neighbor's card: 20%",
+      "Look at any neighbor's card: 30%",
+      "Look at both neighbors' cards: 10%"
+    ],
     "nightAction": "You may look at a card from ... (random action of: yourself, either neighbor, left neighbor, right neighbor, both neighbors.",
     "nightActionDetailed": "If you can decide between one of your neighbors and you click a card, you select it. If you click 'confirm', you view your selected card. If you do not have a choice which card to view, the Website automatically displays the correct card(s).",
-    "edition": "alien"
+    "edition": "alien",
+    "examples": [
+      "The Mortician gets told to look at their own card. They look at it and see Mortician. So they know they have not changed.",
+      "The Mortician gets told to look at their left neighbor's card. They look at it and see Werewolf. They may now tell the others what they saw.",
+      "During voting the Mortician and their left neighbor die. The Mortician wins, because one of their neighbors died."
+    ]
   },
   {
     "id": 1,
@@ -352,7 +519,12 @@
     "nightOrder": 101,
     "text": "No special ability",
     "description": "The Villager doesn't wake up during the night.",
-    "edition": "base game"
+    "edition": "base game",
+    "examples": [
+      "The Villager does not wake up during the night. They have no ability.",
+      "The Villager is shown no information. During the day they can only use the discussion to find the werewolves.",
+      "The Robber swapped cards with the Villager. The Villager does not know it. They still think they are a Villager."
+    ]
   },
   {
     "id": 2,
@@ -379,7 +551,12 @@
     "nightOrder": 102,
     "text": "If killed, player they voted for dies, too",
     "description": "The Hunter doesn't wake up during the night. If they are killed, the player they voted dies as well.",
-    "edition": "base game"
+    "edition": "base game",
+    "examples": [
+      "The Hunter voted for Anna. The Hunter gets the most votes and dies. Anna dies as well. Anna is a Werewolf, so the Villager Team wins.",
+      "The Hunter voted for Ben. Ben gets the most votes and dies. The Hunter does not die. Their ability does not trigger.",
+      "The Hunter voted for the Tanner. The Hunter gets the most votes and dies. The Tanner dies too and wins. The Villager Team and the Werewolf Team lose."
+    ]
   },
   {
     "id": 14,
@@ -389,7 +566,12 @@
     "text": "Wins if killed (werewolves lose then)",
     "description": "The Tanner doesn't wake up during the night. If the Tanner dies, the Tanner wins.",
     "specialRules": "If the Tanner dies, the Werewolf Team loses. If the Tanner dies and a werewolf dies, the Tanner and Villager Team wins.",
-    "edition": "base game"
+    "edition": "base game",
+    "examples": [
+      "The Tanner gets the most votes and dies. No werewolf dies. The Tanner wins. The Villager Team and the Werewolf Team lose.",
+      "The Tanner and a Werewolf both get the most votes and die. The Tanner wins. The Villager Team wins too. The Werewolf Team loses.",
+      "Nobody votes for the Tanner. The Tanner does not die and loses."
+    ]
   },
   {
     "id": 29,
@@ -398,7 +580,12 @@
     "nightOrder": 104,
     "text": "Does not wake up. Known by other wolves",
     "description": "The Dream Wolf doesn't wake up during the night. They don't know who the werewolves are, but the other werewolves know who the Dream Wolf is.",
-    "edition": "daybreak"
+    "edition": "daybreak",
+    "examples": [
+      "There are two werewolves. One is a regular Werewolf and the other is the Dream Wolf. The Dream Wolf does not know of the other Werewolf. The Werewolf learns who the Dream Wolf is.",
+      "The Dream Wolf is the only Werewolf. They do not know that, so they may not look at a center card.",
+      "There is a Cow that does not sit next to the Dream Wolf. The Dream Wolf does not wake up, so the Dream Wolf does not learn who the Cow is."
+    ]
   },
   {
     "id": 27,
@@ -406,17 +593,26 @@
     "team": "Villager",
     "nightOrder": 105,
     "text": "Player they voted for cannot die",
-    "description": "The Bodyguard doesn't wake up during the night. The player they vote cannot die and any votes that player received do not count. If that player has the highest amount of votes, the player with the second highest amount of votes is killed instead.",
-    "edition": "daybreak"
+    "description": "The Bodyguard doesn't wake up during the night. The player they vote cannot die and any votes that player received do not count.",
+    "edition": "daybreak",
+    "examples": [
+      "The Bodyguard votes for a Werewolf. The Werewolf gets 3 votes, but they do not count. A Villager gets 2 votes. The Villager dies and the Werewolf survives. The Werewolf Team wins.",
+      "The Bodyguard votes for a player and all other players vote for the same player. The votes for that player do not count. Nobody dies.",
+      "The Bodyguard votes for a Werewolf. The Hunter gets the most votes and dies. The Hunter voted for the same Werewolf. The Hunter's ability does not work on the protected player. The Werewolf survives."
+    ]
   },
   {
     "id": 26,
     "name": "Prince",
     "team": "Villager",
     "nightOrder": 106,
-    "text": "Votes for him do not count",
-    "description": "The Prince doesn't wake up during the night. Any votes the Prince received do not count. If they have the highest amount of votes, the player with the second highest amount of votes is killed instead.",
-    "edition": "bonus"
+    "text": "Cannot die",
+    "description": "The Prince doesn't wake up during the night. They cannot die and any votes they received do not count.",
+    "edition": "bonus",
+    "examples": [
+      "The Prince gets 3 votes and a Werewolf gets 2 votes. The votes for the Prince do not count. The Prince survives and the Werewolf dies.",
+      "The Prince gets 3 votes and nobody else gets a vote. The votes for the Prince do not count. Nobody dies."
+    ]
   },
   {
     "id": 28,
@@ -425,7 +621,13 @@
     "nightOrder": 107,
     "text": "Becomes a werewolf, if voted for by one",
     "description": "The Cursed doesn't wake up during the night. If they are voted for by a werewolf, they transform into a werewolf and join Team Werewolf.",
-    "edition": "bonus"
+    "edition": "bonus",
+    "examples": [
+      "A Werewolf votes for the Cursed. The Cursed becomes a Werewolf and joins the Werewolf Team. A Villager gets the most votes and dies. All werewolves survive. So the Cursed wins, too.",
+      "A Villager votes for the Cursed. The Cursed stays a Villager and stays on the Villager Team.",
+      "A Werewolf votes for the Cursed and the Cursed gets the most votes. The Cursed becomes a Werewolf before the result. They die as a Werewolf, so the Villager Team wins.",
+      "The Cursed votes for a Werewolf. Nothing happens. Only a vote from a Werewolf for the Cursed transforms the Cursed."
+    ]
   },
   {
     "id": 40,
@@ -434,7 +636,13 @@
     "nightOrder": 108,
     "text": "Wins if they get 0 votes (others lose then)",
     "description": "The Sly Fox doesn't wake up during the night. They win if they receive 0 votes. All other players lose, if the Sly Fox wins.",
-    "edition": "custom"
+    "edition": "custom",
+    "examples": [
+      "The Sly Fox gets 0 votes. The Sly Fox wins. All other players lose, even if a Werewolf died.",
+      "The Sly Fox gets 1 vote and another player gets 2 votes. The Sly Fox does not win. The votes decide the game as usual.",
+      "The Sly Fox gets 0 votes and the Tanner dies. The Sly Fox wins. The Tanner does not win.",
+      "The Robber swapped cards with the Sly Fox. The Robber is now the Sly Fox and wins with 0 votes."
+    ]
   },
   {
     "id": 41,

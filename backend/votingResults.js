@@ -135,6 +135,13 @@ function evaluateVotingResults(lobby, players) {
                 }
             }
         }
+
+        // The Prince can never die
+        for (const player of players) {
+            if (player.mainAbility === "Prince") {
+                player.dies = false;
+            }
+        }
     }
 
     if (players.find(player => player.mainAbility.toLowerCase().includes("wolf"))) {
