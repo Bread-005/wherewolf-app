@@ -1414,6 +1414,22 @@ body {
                     background: rgba(140, 95, 30, 0.75);
                 }
 
+                &.team-mortician {
+                    background: rgba(36, 21, 10, 0.75);
+                }
+
+                &.team-blob {
+                    background: rgba(84, 83, 58, 0.75);
+                }
+
+                &.team-sly-fox {
+                    background: rgba(200, 100, 20, 0.75);
+                }
+
+                &.team-assassin {
+                    background: rgba(74, 58, 42, 0.75);
+                }
+
                 &.team-other {
                     background: rgba(70, 70, 80, 0.75);
                 }
@@ -1461,6 +1477,26 @@ body {
                 --wiki-team-color-dark: #4d330f;
             }
 
+            &.team-mortician {
+                --wiki-team-color: #24150a;
+                --wiki-team-color-dark: #120a05;
+            }
+
+            &.team-blob {
+                --wiki-team-color: #54533a;
+                --wiki-team-color-dark: #2e2d1f;
+            }
+
+            &.team-sly-fox {
+                --wiki-team-color: #c86414;
+                --wiki-team-color-dark: #6e3508;
+            }
+
+            &.team-assassin {
+                --wiki-team-color: #4a3a2a;
+                --wiki-team-color-dark: #261d14;
+            }
+
             &.team-other {
                 --wiki-team-color: #46464f;
                 --wiki-team-color-dark: #25252b;
@@ -1495,6 +1531,13 @@ body {
                     margin: 0;
                     line-height: 1.5;
                     font-size: 0.9rem;
+                }
+
+                #wiki-role-team {
+                    margin-bottom: 10px;
+                    font-size: 1.1rem;
+                    font-weight: 600;
+                    color: #e6c76a;
                 }
 
                 #wiki-role-night-action {

@@ -1,6 +1,11 @@
 const ROLES_URL = "https://wherewolf-server-bhut.onrender.com/roles.json";
 const PLACEHOLDER_TEXT = "No information available yet.";
-const KNOWN_TEAM_CLASSES = {Villager: "", Werewolf: "team-werewolf", Tanner: "team-tanner"};
+const KNOWN_TEAM_CLASSES = {Villager: "", Werewolf: "team-werewolf", Tanner: "team-tanner",
+    Mortician: "team-mortician",
+    Blob: "team-blob",
+    "Sly Fox": "team-sly-fox",
+    Assassin: "team-assassin"
+};
 
 let visibleRoles = [];
 let allWikiRoles = [];
@@ -104,6 +109,8 @@ function displayWikiRole(role) {
     container.className = getTeamClass(role.team);
 
     document.getElementById("wiki-role-name").textContent = "Name: " + role.name;
+
+    document.getElementById("wiki-role-team").textContent = "Team: " + role.team;
 
     const card = document.getElementById("wiki-role-card");
     card.src = getRoleImagePath(role);
