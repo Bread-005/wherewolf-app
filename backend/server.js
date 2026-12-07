@@ -637,6 +637,7 @@ io.on("connection", async (socket) => {
             emitLobbyUpdate(lobby);
             let swapsHappened = false;
             let nightEnds = false;
+            let dayDelayScheduled = false;
             const nightCycle = setInterval(() => {
                 lobby.nightTimer++;
                 lobby.displayText = (lobby.state === "dusk" ? "It is dusk - " : "It is night time - ") + formatTime(lobby.nightTimer);
@@ -697,10 +698,13 @@ io.on("connection", async (socket) => {
                         return;
                     }
                 }
-                const oneToTenSecondDelay = Math.floor(Math.random() * (10000 - 1000 + 1)) + 1000;
-                setTimeout(() => {
-                    nightEnds = true;
-                }, oneToTenSecondDelay);
+                if (!dayDelayScheduled) {
+                    const oneToTenSecondDelay = Math.floor(Math.random() * (10000 - 1000 + 1)) + 1000;
+                    setTimeout(() => {
+                        nightEnds = true;
+                    }, oneToTenSecondDelay);
+                    dayDelayScheduled = true;
+                }
 
                 if (nightEnds) {
                     clearInterval(nightCycle);
