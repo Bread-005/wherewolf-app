@@ -418,7 +418,9 @@ function getNameError(name) {
 
 function createLobbyDisplay() {
     const lobbyDiv = document.getElementById("lobby");
-    lobbyDiv.innerHTML = `<div>Name</div><div>Players</div><div>State</div><div>Action</div>`;
+    lobbyDiv.innerHTML = lobbies.length > 0
+        ? `<div>Name</div><div>Players</div><div>State</div><div>Action</div>`
+        : "";
 
     for (const lobby of lobbies) {
         const realPlayerCount = lobby.cards.filter(card => !card.isMiddleCard).length;
