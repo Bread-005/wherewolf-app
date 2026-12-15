@@ -161,7 +161,7 @@
     "team": "Werewolf",
     "nightOrder": 2.1,
     "text": "Swap center wolf card with other player",
-    "description": "The Alpha Wolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the center cards. At the start of the game, one additional Werewolf is added to the end of the center cards, which the Alpha Wolf must swap with any other player's card.",
+    "description": "The Alpha Wolf learns who the other werewolves are. If there is only one werewolf player, they may look at one of the center cards. At the start of the game, one additional Werewolf card is added to the side of the center cards, which the Alpha Wolf must swap with any other player's card.",
     "nightAction": "You must exchange the center werewolf card with any other player's card.",
     "nightActionDetailed": "If you click another player's card, you select it. If you click 'confirm', you swap the center werewolf card with your selected card.",
     "edition": "daybreak",
@@ -427,7 +427,8 @@
     "text": "Views the Seers' cards at night's end",
     "description": "The Beholder learns who the Seer and Apprentice Seer are, and views their cards at the end of the night to see if they were swapped.",
     "furtherDescription": [
-      "The Seer and the Apprentice Seer count as a Seer for the Beholder."
+      "The Seer and the Apprentice Seer count as a Seer for the Beholder.",
+      "The Beholder does not know exactly which starting Seer is which Seer. The Beholder only sees the ending cards of the Seers."
     ],
     "nightAction": "Seer and Apprentice Seer stick out your thumbs. Beholder look at the Seer and Apprentice Seer's card.",
     "nightActionDetailed": "When all players that do their night action before you, have done their night action, the Seer's and Apprentice Seer's card get automatically shown to you.",
@@ -435,7 +436,8 @@
     "examples": [
       "The Beholder wakes up and sees the Apprentice Seer is still the Apprentice Seer.",
       "The Beholder learns that there are no Seers.",
-      "The Beholder sees a Werewolf card on the original Seer."
+      "The Beholder sees a Werewolf card on the original Seer.",
+      "The Beholder sees the Apprentice Seer card and the Seer card. Earlier in the night, the Troublemaker has swapped the Apprentice Seer and the Seer card. The Beholder does not know that as they do not know who is starting Apprentice Seer and who is starting Seer."
     ]
   },
   {

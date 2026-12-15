@@ -556,7 +556,8 @@ body {
 
                     span {
                         display: inline-block;
-                        padding: 10px 22px;
+                        position: relative;
+                        padding: 3px;
                         background: #2c3e50;
                         color: #95a5a6;
                         border: 2px solid #34495e;
@@ -567,6 +568,42 @@ body {
                         text-transform: uppercase;
                         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
                         text-align: center;
+
+                        img {
+                            display: block;
+                            width: 56px;
+                            height: 56px;
+                            opacity: 0.6;
+                            transition: opacity 0.25s;
+                        }
+                    }
+
+                    span::after {
+                        content: attr(data-name);
+                        position: absolute;
+                        bottom: calc(100% + 8px);
+                        left: 50%;
+                        transform: translateX(-50%);
+                        padding: 4px 10px;
+                        background: rgba(0, 0, 0, 0.9);
+                        color: #ecf0f1;
+                        border-radius: 6px;
+                        font-size: 0.8rem;
+                        letter-spacing: 1px;
+                        white-space: nowrap;
+                        pointer-events: none;
+                        opacity: 0;
+                        transition: opacity 0.15s;
+                        z-index: 10;
+                    }
+
+                    &:hover span::after {
+                        opacity: 1;
+                    }
+
+                    input:checked + span img,
+                    &:hover span img {
+                        opacity: 1;
                     }
 
                     &:hover span {
@@ -577,6 +614,24 @@ body {
 
                     &:active span {
                         transform: scale(0.95);
+                    }
+                }
+
+                @media (max-width: 560px) {
+                    flex-wrap: nowrap;
+                    gap: 4px;
+                    padding: 8px 6px;
+                    box-sizing: border-box;
+                    width: 100%;
+                    max-width: 100%;
+
+                    label span {
+                        padding: 2px;
+
+                        img {
+                            width: 30px;
+                            height: 30px;
+                        }
                     }
                 }
             }
