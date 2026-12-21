@@ -83,4 +83,20 @@ async function getLandOfWolfGames() {
     return await database2.collection("werewolfGames").find().toArray();
 }
 
-export {connectDatabase, saveGameToDatabase, getGames, getLandOfWolfGames};
+async function getLandOfWolfRoles() {
+    const roles = await database2.collection("werewolfRoles").find().toArray();
+    const games = await database2.collection("werewolfGames").find().toArray();
+
+    const playedAmounts = new Map();
+
+    for (const game of games) {
+        for (const card of game.cards) {
+            const startingRole = card.roles[0];
+            playedAmounts.set(startingRole, (playedAmounts.get(startingRole) ?? 0) + 1);
+        }
+    }
+
+    return roles.map(role => ({...role, gamesPlayed: playedAmounts.get(role.name) ?? 0}));
+}
+
+export {connectDatabase, saveGameToDatabase, getGames, getLandOfWolfGames, getLandOfWolfRoles};
