@@ -10,7 +10,7 @@ import {setupTokens} from "./tokens.js";
 import {sendMessage, receiveMessage, loadMessages, sendConsoleMessage, setupChatBoxInteractions} from "./chat.js";
 import {confirmButtonAction, showRoleActions} from "./roleActions.js";
 import {buildGameSummary, buildWhatILearnedPanel} from "./gameSummary.js";
-import {setupRoleSelection, updateSelectedRoles,} from "./selectRoles.js";
+import {setupRoleSelection, updateSelectedRoles, addRoleSuggestion, clearRoleSuggestions} from "./selectRoles.js";
 import {getCurrentLobby, getMyPlayer} from "./lobby.js";
 import {getSavedName, saveName} from "./appStorage.js";
 
@@ -167,6 +167,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 document.getElementById("game-buttons").style.top = "25%";
             }
 
+            if (lobby.state !== "select-roles") {
+                clearRoleSuggestions();
+            }
             if (lobby.state === "waiting") {
                 displayCards(lobby);
                 clearEverything();
@@ -305,6 +308,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     socket.on("everyone-voted", () => {
         showVoteResults();
     });
+
+    socket.on("role-suggestion", addRoleSuggestion);
 
     socket.on("broadcast-message", (message) => {
         showToast(message);

@@ -41,6 +41,8 @@ const MOBILE_QUERY = "(max-width: 700px), (hover: none)";
 let descriptionTimeout;
 let activeDescriptionCard = null;
 let idSuggestedRole = null;
+// Pending suggestions for the host. The first entry is shown in the modal.
+let roleSuggestions = [];
 // Kept here because "update-selected-roles" does not refresh the shared lobbies list.
 let selectedRoles = [];
 
@@ -83,6 +85,8 @@ function hideSuggestRolePopup() {
 function showSuggestRolePopup(roleCard, role) {
     const popup = document.getElementById("suggest-role-popup");
     idSuggestedRole = role.id;
+    document.getElementById("suggest-role-text").textContent =
+        isRoleSelected(role) ? "Suggest to remove role?" : "Suggest role to host?";
     popup.classList.add("visible");
 
     const cardRect = roleCard.getBoundingClientRect();
@@ -91,7 +95,66 @@ function showSuggestRolePopup(roleCard, role) {
     const left = hasSpaceRight ? rightLeft : cardRect.left - popup.offsetWidth - TOOLTIP_MARGIN_PX;
     const maxTop = window.innerHeight - popup.offsetHeight - TOOLTIP_MARGIN_PX;
     popup.style.left = Math.max(TOOLTIP_MARGIN_PX, left) + "px";
-    popup.style.top = Math.max(TOOLTIP_MARGIN_PX, Math.min(cardRect.top, maxTop)) + "px";
+    const centeredTop = cardRect.top + (cardRect.height - popup.offsetHeight) / 2;
+    popup.style.top = Math.max(TOOLTIP_MARGIN_PX, Math.min(centeredTop, maxTop)) + "px";
+}
+
+// An add suggestion is outdated once the role is selected. A remove suggestion once it is not.
+function isSuggestionValid(suggestion) {
+    return isRoleSelected({id: suggestion.idRole}) === suggestion.isRemoval;
+}
+
+function renderRoleSuggestion() {
+    const modal = document.getElementById("role-suggestion-modal");
+    const suggestion = roleSuggestions[0];
+    if (!suggestion) {
+        modal.classList.remove("visible");
+        return;
+    }
+    document.getElementById("role-suggestion-text").textContent =
+        `${suggestion.senderName} wants to ${suggestion.isRemoval ? "remove" : "add"} ${suggestion.roleName}`;
+    const image = document.getElementById("role-suggestion-image");
+    image.src = "./assets/images/" + suggestion.roleName.toLowerCase().replace(/ /g, "_") + ".png";
+    image.alt = suggestion.roleName;
+    const acceptButton = document.getElementById("role-suggestion-accept");
+    acceptButton.dataset.tooltip =
+        `Accept ${suggestion.isRemoval ? "removing" : "adding"} ${suggestion.roleName}`;
+    acceptButton.setAttribute("aria-label", acceptButton.dataset.tooltip);
+    modal.classList.add("visible");
+}
+
+/**
+ * Queues a role suggestion and shows it to the host.
+ * @param {{idRole: number, roleName: string, senderName: string, isRemoval: boolean}} suggestion
+ */
+function addRoleSuggestion(suggestion) {
+    if (!isHost() || !isSuggestionValid(suggestion)) {
+        return;
+    }
+    roleSuggestions.push(suggestion);
+    renderRoleSuggestion();
+}
+
+/**
+ * Removes all pending suggestions and hides the modal.
+ */
+function clearRoleSuggestions() {
+    roleSuggestions = [];
+    renderRoleSuggestion();
+}
+
+function removeOutdatedRoleSuggestions() {
+    roleSuggestions = roleSuggestions.filter(isSuggestionValid);
+    renderRoleSuggestion();
+}
+
+function closeRoleSuggestion(isAccepted) {
+    const suggestion = roleSuggestions.shift();
+    const role = suggestion && allRoles.find(candidate => candidate.id === suggestion.idRole);
+    if (isAccepted && role && isSuggestionValid(suggestion)) {
+        socket.emit("request-update-selected-roles", role);
+    }
+    renderRoleSuggestion();
 }
 
 function isRoleSelected(role) {
@@ -105,9 +168,20 @@ function setupRoleSelection() {
 
     document.getElementById("suggest-role-button").addEventListener("click", () => {
         if (idSuggestedRole !== null) {
-            socket.emit("suggest-role", idSuggestedRole);
+            socket.emit("suggest-role", {
+                idRole: idSuggestedRole,
+                isRemoval: isRoleSelected({id: idSuggestedRole})
+            });
         }
         hideSuggestRolePopup();
+    });
+
+    document.getElementById("role-suggestion-accept").addEventListener("click", () => {
+        closeRoleSuggestion(true);
+    });
+
+    document.getElementById("role-suggestion-decline").addEventListener("click", () => {
+        closeRoleSuggestion(false);
     });
 
     document.getElementById("close-button").addEventListener("click", () => {
@@ -167,7 +241,7 @@ function setupRoleSelection() {
             } else {
                 const isSamePopupOpen = idSuggestedRole === role.id;
                 hideSuggestRolePopup();
-                if (!isSamePopupOpen && !isRoleSelected(role)) {
+                if (!isSamePopupOpen) {
                     showSuggestRolePopup(roleCard, role);
                 }
                 if (isMobileView()) {
@@ -206,6 +280,7 @@ document.addEventListener("click", (event) => {
 function updateSelectedRoles(lobby) {
     selectedRoles = lobby.selectedRoles;
     hideSuggestRolePopup();
+    removeOutdatedRoleSuggestions();
     document.getElementById("discuss-time-label").textContent = "Discussion Time: " + (lobby.discussTime || 300) + " secs";
     document.getElementById("discuss-time-input").value = lobby.discussTime || 300;
 
@@ -242,4 +317,4 @@ function updateSelectedRoles(lobby) {
     document.getElementById("role-count-display").textContent = lobby.selectedRoles.length + "/" + lobby.cards.filter(card => card.name !== "middle-card4").length + " Roles selected";
 }
 
-export {setupRoleSelection, updateSelectedRoles};
+export {setupRoleSelection, updateSelectedRoles, addRoleSuggestion, clearRoleSuggestions};

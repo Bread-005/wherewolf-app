@@ -218,13 +218,17 @@ function recordDayMessage(lobby, messageObject) {
     }
 }
 
-function announceToLobby(lobby, text) {
+function postSystemChatMessage(lobby, text) {
     const messageObject = {sender: "System", message: text};
     lobby.messages.push(messageObject);
     recordDayMessage(lobby, messageObject);
-    io.to(lobby.id).emit("broadcast-message", text);
     io.to(lobby.id).emit("receive-chat-message", messageObject);
     return messageObject;
+}
+
+function announceToLobby(lobby, text) {
+    io.to(lobby.id).emit("broadcast-message", text);
+    return postSystemChatMessage(lobby, text);
 }
 
 io.on("connection", async (socket) => {
@@ -475,7 +479,7 @@ io.on("connection", async (socket) => {
         }
     });
 
-    socket.on("suggest-role", (idRole) => {
+    socket.on("suggest-role", ({idRole, isRemoval}) => {
         const lobby = findLobbyBySocketId();
         if (!lobby || lobby.state !== "select-roles") {
             return;
@@ -483,13 +487,20 @@ io.on("connection", async (socket) => {
         const host = getPlayers(lobby)[0];
         const sender = lobby.cards.find(card => card.id === socket.id);
         const role = allRoles.find(candidate => candidate.id === idRole);
-        const isAlreadySelected = lobby.selectedRoles.some(selected => selected.id === idRole);
-        if (!role || !sender || sender.id === host.id || isAlreadySelected) {
+        const isSelected = lobby.selectedRoles.some(selected => selected.id === idRole);
+        if (!role || !sender || sender.id === host.id || isSelected === !isRemoval) {
             return;
         }
-        // The client shows this text as HTML, so player names must be escaped.
+        // The client shows chat text as HTML, so player names must be escaped.
         const senderName = sender.name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        io.to(host.id).emit("broadcast-message", `${senderName} suggests you to add ${role.name}`);
+        const verb = isRemoval ? "remove" : "add";
+        postSystemChatMessage(lobby, `${senderName} wants to ${verb} ${role.name}`);
+        io.to(host.id).emit("role-suggestion", {
+            idRole: role.id,
+            roleName: role.name,
+            senderName: sender.name,
+            isRemoval: Boolean(isRemoval)
+        });
     });
 
     socket.on("request-update-selected-editions", (edition) => {

@@ -722,8 +722,8 @@ body {
             position: fixed;
             z-index: 1200;
             align-items: center;
-            gap: 8px;
-            padding: 8px 10px;
+            gap: 12px;
+            padding: 22px 14px;
             background-color: #2c3e50;
             color: white;
             border: 1px solid lightblue;
@@ -734,6 +734,88 @@ body {
 
         #suggest-role-popup.visible {
             display: flex;
+        }
+
+        #suggest-role-button {
+            padding: 12px 16px;
+            cursor: pointer;
+        }
+
+        #role-suggestion-modal {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            align-items: center;
+            gap: 12px;
+            max-width: 90vw;
+            padding: 10px 16px;
+            background-color: #2c3e50;
+            color: white;
+            border: 1px solid lightblue;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        #role-suggestion-modal.visible {
+            display: flex;
+        }
+
+        #role-suggestion-image {
+            height: 48px;
+            border-radius: 4px;
+        }
+
+        #role-suggestion-accept, #role-suggestion-decline {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            line-height: 1;
+            background: transparent;
+            border: 2px solid currentColor;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #role-suggestion-accept, #role-suggestion-decline {
+            position: relative;
+        }
+
+        #role-suggestion-accept::after, #role-suggestion-decline::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 10px;
+            background-color: #2c3e50;
+            color: white;
+            border: 1px solid lightblue;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: normal;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        #role-suggestion-accept:hover::after, #role-suggestion-decline:hover::after {
+            opacity: 1;
+            transition-delay: 0.5s;
+        }
+
+        #role-suggestion-accept {
+            color: #2ecc71;
+        }
+
+        #role-suggestion-decline {
+            color: #e74c3c;
         }
 
         #display-text, #display-text-2, #display-text-3 {
